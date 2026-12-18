@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Verify formatting, mod tidy, dbcore isolation, and vet
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $unfmt = gofmt -l .
+          if ($unfmt) {
+            Write-Error "Unformatted Go files: $unfmt"
+            exit 1
+          }
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+          $bad = (go list -deps ./internal/dbcore) -match 'internal/store|sqlite|adminui|viz'
+          if ($bad) {
+            Write-Error "Forbidden dbcore dependencies: $bad"
+            exit 1
+          }
+          $badAnalyze = (go list -deps ./internal/sqlanalyze) | Where-Object { $_ -ne 'github.com/lliang/agent-db-tool/internal/sqlanalyze' -and ($_ -eq 'database/sql' -or $_ -like 'database/sql/*' -or $_ -like 'github.com/lliang/agent-db-tool/*' -or ($_ -split '/')[0] -match '\.') }
+          if ($badAnalyze) {
+            Write-Error "Forbidden sqlanalyze dependencies (stdlib-only, no database/sql): $badAnalyze"
+            exit 1
+          }
+          $storeWriteBypass = Select-String -Path (Get-ChildItem -Recurse -Path 'internal/adminui','internal/mcp','cmd/agent-db' -Filter '*.go' | Where-Object { $_.Name -notlike '*_test.go' }) -Pattern '(\.Store|\b(Store|st))\.(InsertOperation|InsertOperationWithAudit|SaveOperation|SaveExecTerminalFromInFlight|FinalizeQuery|TransitionPlannedToInFlight|CompactResultPages|FlushQueryPagesBatch|DeleteOperationsWithAudit|ResolveUnknownOperation|RejectPlannedOperation|AppendAudit|SetSetting|ReconcileStaleInFlight)\('
+          if ($storeWriteBypass) {
+            Write-Error "Forbidden direct Store write calls outside engine.Executor: $storeWriteBypass"
+            exit 1
+          }
+          $auditFunnelBypass = Select-String -Path (Get-ChildItem -Path 'internal/store' -Filter '*.go' | Where-Object { $_.Name -notlike '*_test.go' -and $_.Name -ne 'store.go' }) -Pattern '\.appendAuditTx\('
+          if ($auditFunnelBypass) {
+            Write-Error "Forbidden direct appendAuditTx call outside withAuditedTx funnel: $auditFunnelBypass"
+            exit 1
+          }
+          go vet ./...
+          $prevGOOS = $env:GOOS; $prevGOARCH = $env:GOARCH; $prevCGO = $env:CGO_ENABLED
+          try {
+            $env:GOOS = 'darwin'; $env:GOARCH = 'arm64'; $env:CGO_ENABLED = '0'
+            go vet ./...
+          } finally {
+            $env:GOOS = $prevGOOS; $env:GOARCH = $prevGOARCH; $env:CGO_ENABLED = $prevCGO
+          }
+          node --check internal/adminui/static/app.js
+          node --check internal/adminui/static/report.js
+          node --test internal/adminui/static/app_test.mjs
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - name: Build static binary
+        shell: pwsh
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($IsWindows) {
+            Remove-Item -LiteralPath bin/agent-db.exe -ErrorAction SilentlyContinue
+            .\bin\db.cmd --help | Out-Null
+            go build -trimpath -ldflags="-s -w" -o bin/agent-db.exe ./cmd/agent-db
+            .\bin\db.cmd --help | Out-Null
+            $PSNativeCommandUseErrorActionPreference = $false
+            .\bin\db.cmd server | Out-Null
+            $wrapperExit = $LASTEXITCODE
+            $PSNativeCommandUseErrorActionPreference = $true
+            if ($wrapperExit -ne 2) {
+              Write-Error "Expected bin/db.cmd server exit code 2, got $wrapperExit"
+              exit 1
+            }
+          } else {
+            bash -n ./bin/db
+            rm -f bin/agent-db
+            bash ./bin/db --help | Out-Null
+            go build -trimpath -ldflags="-s -w" -o bin/agent-db ./cmd/agent-db
+            bash ./bin/db --help | Out-Null
+            $PSNativeCommandUseErrorActionPreference = $false
+            bash ./bin/db server | Out-Null
+            $wrapperExit = $LASTEXITCODE
+            $PSNativeCommandUseErrorActionPreference = $true
+            if ($wrapperExit -ne 2) {
+              Write-Error "Expected bin/db server exit code 2, got $wrapperExit"
+              exit 1
+            }
+          }
+          Write-Host "Wrapper exit check passed (exit=$wrapperExit)"
+          $global:LASTEXITCODE = 0
+          exit 0
+      - name: Run tests and fuzzers
+        shell: pwsh
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          go test -v -count=1 ./...
+          go test -fuzz=FuzzInspectSQL -fuzztime=5s ./internal/guard
+          go test -fuzz=FuzzAnalyzeSQL -fuzztime=5s ./internal/sqlanalyze
+          go test -fuzz=FuzzParseEnv -fuzztime=5s ./internal/secret
+          go test -fuzz=FuzzReadMCPMessage -fuzztime=5s ./internal/mcp
+          go test -fuzz=FuzzCheckGrantLine -fuzztime=5s ./internal/dbcore
+          go test -fuzz=FuzzRenderHTMLReport -fuzztime=5s ./internal/viz
+      - name: Install MariaDB and run real E2E with race detector (linux)
+        if: runner.os == 'Linux'
+        env:
+          AGENT_DB_REQUIRE_MARIADB_E2E: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-server mariadb-client
+          sudo systemctl stop mariadb || true
+          go test -race -count=1 ./...

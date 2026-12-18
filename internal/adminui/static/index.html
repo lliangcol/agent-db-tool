@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-db-tool 本地管理台</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/report.css">
+<script defer src="/static/report.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <aside class="actbar" aria-label="主导航">
+      <div class="brand-dot" title="agent-db-tool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></div>
+      <button type="button" class="act-btn active" data-view="sql" title="受控 SQL 工作台"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></button>
+      <button type="button" class="act-btn" data-view="servers" title="实例与网卡管理"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></button>
+      <button type="button" class="act-btn" data-view="history" title="操作记录管理"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="actUnknownBadge" class="act-badge hidden">0</span></button>
+      <button type="button" class="act-btn" data-view="projects" title="项目与 Skill 管理"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button>
+      <button type="button" class="act-btn" data-view="audit" title="审计链与系统诊断"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>
+      <div class="act-bottom">
+        <button type="button" id="btnToggleExplorer" class="act-btn" title="展开/收起左侧资源树"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></button>
+        <button type="button" id="btnToggleTheme" class="act-btn" title="切换暗色/浅色主题"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></button>
+        <button type="button" id="btnShutdown" class="act-btn danger" title="安全关闭管理台"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+      </div>
+    </aside>
+
+    <aside id="explorerPane" class="explorer">
+      <div class="exp-head"><span>DATABASE EXPLORER</span><div class="row-gap"><button type="button" id="btnRefreshAll" class="btn-icon-sm" title="刷新全部状态">↻</button><button type="button" id="btnCollapseLeft" class="btn-icon-sm" title="收起左侧面板">«</button></div></div>
+      <div class="exp-search-wrap"><input id="treeSearch" type="text" class="input-sm" placeholder="过滤实例或库名..."></div>
+      <div id="explorerTree" class="exp-tree"></div>
+      <div class="exp-foot"><div class="row-kv"><span class="muted">OS 凭据库</span><span class="ok-text">● 已托管</span></div><div class="row-kv"><span class="muted">SQLite WAL</span><span id="walSizeText" class="mono">-</span></div></div>
+    </aside>
+    <div id="resizerLeft" class="resizer-v" title="拖拽调节左侧宽度（双击复位）"></div>
+
+    <div class="main-col">
+      <header class="topbar">
+        <nav class="tabs" id="mainTabs">
+          <button type="button" class="tab active" data-view="sql">SQL 工作台</button>
+          <button type="button" class="tab" data-view="servers">实例与网卡 <span id="tabSrvCount" class="chip chip-dim">0</span></button>
+          <button type="button" class="tab" data-view="history">操作记录 <span id="tabUnknownCount" class="chip chip-warn hidden">0</span><span id="tabPlannedCount" class="chip chip-stg hidden">0</span></button>
+          <button type="button" class="tab" data-view="projects">项目与 Skill</button>
+          <button type="button" class="tab" data-view="audit">审计链与诊断</button>
+        </nav>
+        <span id="topbarViewTitle" class="topbar-title hidden">SQL 工作台</span>
+        <div class="top-right">
+          <button type="button" id="btnCmdPalette" class="cmd-k"><span>搜索实例、库表或命令...</span><span class="kbd">Ctrl K</span></button>
+          <button type="button" id="btnOpenAddServer" class="btn-pri">+ 新增实例</button>
+          <button type="button" id="btnTopLeft" class="btn-ghost" title="显示/隐藏左侧资源树">左栏</button>
+          <button type="button" id="btnToggleDrawer" class="btn-ghost" title="显示/隐藏右侧详情抽屉">详情栏</button>
+        </div>
+      </header>
+
+      <div id="unknownBanner" class="warn-bar hidden">
+        <span id="unknownBannerText" class="warn-text"></span>
+        <div class="row-gap"><button type="button" id="btnBannerInspect" class="btn-xs">查看 Receipt</button><button type="button" id="btnBannerResolve" class="btn-xs btn-warn">人工确认解除</button></div>
+      </div>
+      <div id="plannedBanner" class="info-bar hidden">
+        <span id="plannedBannerText" class="accent-text"></span>
+        <button type="button" id="btnBannerPlanned" class="btn-xs btn-pri">前往签批</button>
+      </div>
+
+      <div class="work-split">
+        <main class="center-pane">
+          <section id="viewSql" class="view active">
+            <div class="ed-toolbar">
+              <div class="row-gap">
+                <select id="sqlSrvSelect" class="select-sm"></select><select id="sqlDbSelect" class="select-sm"></select>
+                <button type="button" id="btnRunQuery" class="btn-run" title="运行只读查询 (Ctrl+Enter)">▶ 运行</button>
+                <button type="button" id="btnExplainQuery" class="btn-ghost" title="EXPLAIN 行数预算">EXPLAIN</button>
+                <button type="button" id="btnAnalyzeSql" class="btn-ghost" title="SQL 调优诊断与规范检查">诊断 SQL</button>
+                <select id="sqlTargetScale" class="select-sm" title="诊断目标规模"><option value="auto">自动量级</option><option value="production">按线上评估</option></select>
+                <button type="button" id="btnSqlDiscover" class="btn-ghost" title="探测实例库目录">探测</button>
+                <button type="button" id="btnSqlConfig" class="btn-ghost" title="查看/修改当前实例配置">⚙ 配置</button>
+              </div>
+              <span id="sqlCagePill" class="cage-pill">READ ONLY 铁笼</span>
+            </div>
+            <div id="sqlEditorWrap" class="sql-editor-wrap"><div id="sqlGutter" class="gutter">1</div><textarea id="sqlInput" class="sql-textarea" spellcheck="false" placeholder="输入只读 SELECT / SHOW / EXPLAIN 语句...">SELECT 1 AS ok;</textarea></div>
+            <div id="resizerSql" class="resizer-h" title="拖拽调节编辑器高度（双击复位）"></div>
+            <div id="cageStrip" class="cage-strip"><span>执行状态: <strong id="stripLexer" class="muted">待执行</strong></span><span>会话隔离: <strong id="stripCage" class="ok-text">READ ONLY</strong></span><span>返回/耗时: <strong id="stripMetrics" class="accent-text">-</strong></span></div>
+            <div class="res-head">
+              <div class="tabs-sub"><button type="button" class="subtab active" data-sub="result">查询结果 <span id="resMetaBadge" class="chip chip-dim">0 行</span></button><button type="button" class="subtab" data-sub="explain">EXPLAIN / Receipt</button><button type="button" class="subtab" data-sub="analyze">SQL 诊断 <span id="analyzeRiskBadge" class="chip chip-dim">-</span></button></div>
+              <div id="resPagerWrap" class="row-gap">
+                <span id="resOpId" class="mono muted"></span>
+                <button type="button" id="btnPrevPage" class="btn-xs" disabled>上一页</button><span id="resPageInfo" class="mono muted">P1</span><button type="button" id="btnNextPage" class="btn-xs" disabled>下一页</button>
+                <a id="expCsv" class="btn-xs hidden" target="_blank" rel="noopener">CSV</a><a id="expTsv" class="btn-xs hidden" target="_blank" rel="noopener">TSV</a><a id="expJson" class="btn-xs hidden" target="_blank" rel="noopener">JSON</a>
+                <button type="button" id="btnSqlReport" class="btn-xs btn-pri hidden" title="基于当前查询结果生成可视化报告">可视化报告</button>
+              </div>
+            </div>
+            <div id="subResultPane" class="table-scroll"><div id="sqlResultEmpty" class="empty-state">选择左侧实例与数据库后，输入只读 SQL 点击运行即可在此分页查看结果。</div><table id="sqlResultTable" class="data-table hidden"><thead></thead><tbody></tbody></table></div>
+            <div id="subExplainPane" class="receipt-scroll hidden"><div id="sqlReceiptTree" class="json-wrap muted">暂无查询回执，运行查询或 EXPLAIN 后在此展示完整 Receipt JSON。</div></div>
+            <div id="subAnalyzePane" class="receipt-scroll hidden"><div id="sqlAnalyzeView" class="empty-state">点击「诊断 SQL」运行确定性静态规范检查与真实 EXPLAIN 诊断（未选实例/库时自动走离线静态分析）。</div></div>
+          </section>
+
+          <section id="viewServers" class="view hidden">
+            <div class="view-pad"><div class="panel">
+              <div class="p-head"><span>受控数据库实例列表（点击「配置」查看/修改连接信息、网卡与护栏）</span><div class="row-gap"><label class="chk-inline"><input type="checkbox" id="chkIncludeRetired"> 显示已停用</label><button type="button" id="btnSrvImportEnv" class="btn-ghost">导入 .env</button><button type="button" id="btnSrvAddInPage" class="btn-pri">+ 新增实例</button><button type="button" id="btnSrvRefresh" class="btn-xs">刷新</button></div></div>
+              <div class="table-scroll"><table id="srvTable" class="data-table"><thead><tr><th>别名 / ID</th><th>环境</th><th>端点与 TLS</th><th>出口网卡直绑</th><th>目录库</th><th>护栏上限</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+            </div></div>
+          </section>
+
+          <section id="viewHistory" class="view hidden">
+            <div class="view-pad">
+              <div class="stats-bar">
+                <div class="row-gap"><span class="chip chip-dim">总计 <strong id="stTotal">0</strong></span><span class="chip chip-dev">成功 <strong id="stSucceeded">0</strong></span><span class="chip chip-prod">拦截/失败 <strong id="stFailed">0</strong></span><span class="chip chip-warn">挂起未知 <strong id="stUnknown">0</strong></span><span class="chip chip-stg">待签批 <strong id="stPlanned">0</strong></span><span class="chip chip-nic">可预览结果页 <strong id="stWithPages">0</strong></span></div>
+                <div class="row-gap"><button type="button" id="btnHistCompactPreview" class="btn-xs">清理过期结果页</button><select id="histRelSelect" class="select-sm" title="可视化报告关联配置"><option value="">自动推断关联</option></select><button type="button" id="btnHistReport" class="btn-xs btn-pri" title="请在下方表格勾选至少 1 条成功的查询记录" disabled>可视化报告 (0)</button><button type="button" id="btnHistBatchDelete" class="btn-xs btn-danger" disabled>批量删除所选 (0)</button></div>
+              </div>
+              <div class="panel full-h">
+                <div class="p-head"><span>操作记录与结果管理</span><div class="row-gap"><select id="histSrvFilter" class="select-sm"><option value="">全部实例</option></select><select id="histStateFilter" class="select-sm"><option value="">全部状态</option><option value="PLANNED">待签批</option><option value="QUERY_SUCCEEDED">查询成功</option><option value="QUERY_PARTIAL">部分返回</option><option value="OUTCOME_UNKNOWN">结果未知</option><option value="IN_FLIGHT">执行中</option><option value="BLOCKED">已拦截</option><option value="QUERY_FAILED">查询失败</option><option value="QUERY_CANCELLED">已取消</option><option value="COMMITTED">已提交</option><option value="DDL_APPLIED">DDL 已生效</option><option value="ROLLED_BACK">已回滚</option></select><input id="histQueryFilter" type="text" class="input-sm" placeholder="搜索 OP ID / SQL / 库名..."><button type="button" id="btnHistRefresh" class="btn-xs">筛选</button><button type="button" id="btnHistReset" class="btn-xs">重置</button></div></div>
+                <div class="table-scroll"><table id="histTable" class="data-table"><thead><tr><th><input type="checkbox" id="chkHistAll" title="全选当前页可删记录"></th><th>Operation ID</th><th>目标库</th><th>动作 / 状态</th><th>行数</th><th>时间</th><th>操作与导出</th></tr></thead><tbody></tbody></table></div>
+                <div class="pager-foot"><span id="histTotalLabel" class="muted small">共 0 条记录</span><div class="row-gap"><button type="button" id="btnHistPrev" class="btn-xs" disabled>上一页</button><span id="histPageLabel" class="mono small muted">1 / 1</span><button type="button" id="btnHistNext" class="btn-xs" disabled>下一页</button></div></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="viewProjects" class="view hidden">
+            <div class="view-pad">
+              <div class="panel"><div class="p-head"><span>全局 AI 客户端 Skill 管理 (<code class="mono">database-access</code> / <code class="mono">sql-tuning</code>)</span><div class="row-gap"><span id="globalSkillSha" class="mono small muted">Bundle: -</span><button type="button" id="btnSyncGlobalSkills" class="btn-pri">同步所选全局客户端</button></div></div><div id="globalClientsGrid" class="clients-grid"></div></div>
+              <div class="rules-grid">
+                <div class="panel">
+                  <div class="p-head"><span>项目规则 &amp; Skill 同步</span><span class="chip chip-dim">安全标记块合并</span></div>
+                  <div class="form-stack">
+                    <div><label class="field-lbl" for="projRoot">项目根目录 (绝对路径)</label><input id="projRoot" type="text" class="input-full" placeholder="/path/to/your-project"></div>
+                    <div class="form-2col"><div><label class="field-lbl" for="projFile">目标规则文件</label><select id="projFile" class="input-full"><option value="AGENTS.md">AGENTS.md</option><option value="CLAUDE.md">CLAUDE.md</option><option value="GEMINI.md">GEMINI.md</option></select></div><div><label class="field-lbl" for="projSrv">默认服务器 (可选)</label><select id="projSrv" class="input-full"><option value="">不指定</option></select></div></div>
+                    <div><label class="field-lbl" for="projDb">默认数据库 (可选)</label><input id="projDb" type="text" class="input-full" placeholder="app_db"></div>
+                    <div><span class="field-lbl">同步项目级 Skill 到客户端目录 (可选)</span><div id="projClientChecks" class="chk-grid"><label class="chk-inline"><input type="checkbox" value="agents" checked> .agents</label><label class="chk-inline"><input type="checkbox" value="claude"> .claude</label><label class="chk-inline"><input type="checkbox" value="gemini"> .gemini</label><label class="chk-inline"><input type="checkbox" value="codex"> .codex</label><label class="chk-inline"><input type="checkbox" value="workbuddy"> .workbuddy</label></div></div>
+                    <div class="row-gap-end"><button type="button" id="btnRuleDryRun" class="btn-ghost">刷新预览 (Dry-Run)</button><button type="button" id="btnRuleApply" class="btn-pri">应用写入并备份</button></div>
+                    <div id="ruleReceipt" class="info-note hidden"></div>
+                  </div>
+                </div>
+                <div class="panel"><div class="p-head"><span>实时规则 Diff 预览</span><span id="ruleShaTag" class="mono muted">-</span></div><div id="ruleDiffPreview" class="diff-viewer">点击左侧「刷新预览」查看受控标记块合并结果。</div></div>
+              </div>
+              <div class="panel"><div class="p-head"><span>已纳管项目工作区</span><button type="button" id="btnProjectsRefresh" class="btn-xs">刷新状态</button></div><div class="table-scroll"><table id="projectsTable" class="data-table"><thead><tr><th>项目根目录</th><th>规则文件</th><th>默认实例/库</th><th>项目 Skill 状态</th><th>操作</th></tr></thead><tbody></tbody></table></div></div>
+            </div>
+          </section>
+
+          <section id="viewAudit" class="view hidden">
+            <div class="view-pad">
+              <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-k"><span>托管实例</span><span class="mono">Active</span></div><div id="kpiSrvTotal" class="kpi-v">0</div><div id="kpiSrvSub" class="kpi-s">-</div></div>
+                <div class="kpi"><div class="kpi-k"><span>防篡改审计链</span><span class="mono">HMAC-SHA256</span></div><div id="kpiAuditState" class="kpi-v">-</div><div id="kpiAuditSub" class="kpi-s">-</div></div>
+                <div id="kpiUnknownCard" class="kpi"><div class="kpi-k"><span>挂起写锁</span><span id="kpiUnknownTag" class="mono ok-text">正常</span></div><div id="kpiUnknownVal" class="kpi-v">0</div><div class="kpi-s"><span>在操作记录处理</span></div></div>
+                <div class="kpi"><div class="kpi-k"><span>SQLite 存储</span><span class="mono">WAL</span></div><div id="kpiWalSize" class="kpi-v">-</div><div class="kpi-s"><span>凭据 OS 托管</span></div></div>
+              </div>
+              <div class="audit-grid">
+                <div class="panel full-h">
+                  <div class="p-head"><div class="row-gap"><span>HMAC-SHA256 防篡改审计链</span><span id="auditSummaryBox" class="mono small muted">尚未校验</span></div><div class="row-gap"><button type="button" id="btnVerifyAudit" class="btn-pri">立即校验审计链</button><button type="button" id="btnAuditRefresh" class="btn-xs">刷新</button></div></div>
+                  <div class="table-scroll"><table id="auditTable" class="data-table"><thead><tr><th>#Seq</th><th>时间</th><th>动作</th><th>状态</th><th>目标 / OpID</th><th>Entry MAC</th><th>Prev MAC</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="panel">
+                  <div class="p-head"><span>系统健康诊断 (doctor)</span><button type="button" id="btnDoctorRefresh" class="btn-xs">刷新</button></div>
+                  <div class="form-stack"><div id="doctorBox" class="term-mini">加载中...</div><div class="d-sec"><div class="sec-hd"><span>过期结果页缓存清理 (compact)</span></div><div class="row-gap"><span class="muted small">清理</span><input id="compactDays" type="number" class="input-sm input-days" value="7" min="0" max="36500" title="清理几天前的结果页"><span class="muted small">天前</span><button type="button" id="btnCompactPages" class="btn-ghost flex-1">立即清理</button></div></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+        <div id="resizerRight" class="resizer-v hidden" title="拖拽调节右侧宽度（双击复位）"></div>
+        <aside id="contextDrawer" class="drawer hidden"><div class="drawer-top"><strong id="inspectTitle" class="drawer-title">表结构 / 操作回执</strong><div class="row-gap"><button type="button" id="btnDrawerWide" class="btn-icon-sm" title="切换宽屏/标准抽屉宽度">⤢</button><button type="button" id="btnCollapseRight" class="btn-icon-sm" title="收起右侧面板">✕</button></div></div><div id="inspectContent" class="inspect-scroll muted small">点击表名查看结构，或点击操作记录的「预览 / 详情」在此查看。</div></aside>
+      </div>
+    </div>
+  </div>
+  <footer class="statusbar"><div class="row-gap"><span id="statusBadge" class="ok-text">● 认证中...</span><span id="statusAddr" class="mono muted">127.0.0.1</span><span class="muted">OS 凭据库已托管 · 零明文落盘</span></div><div class="row-gap"><span id="statusAudit" class="mono muted">Audit: -</span><span id="statusIdle" class="mono muted">TTL --:--</span></div></footer>
+</div>
+
+<div id="modalServer" class="modal-backdrop hidden">
+  <div class="modal-card cfg-card">
+    <div class="p-head"><div class="row-gap"><strong id="srvModalTitle">新增数据库实例</strong><span id="srvModalEnv" class="chip chip-dim hidden">-</span></div><button type="button" id="btnCloseSrvModal" class="btn-xs">✕</button></div>
+    <div id="srvModalTabs" class="modal-tabs"><button type="button" class="m-tab active" data-srv-tab="form">配置表单</button><button type="button" class="m-tab" data-srv-tab="env">导入 .env 文件/文本</button></div>
+    <div id="srvTabForm" class="modal-scroll form-stack">
+      <div id="srvModalMeta" class="mono small muted hidden">-</div>
+      <div class="d-sec">
+        <div class="sec-hd"><span>1. 连接信息与 TLS 校验</span><span id="cfgProdLockTip" class="small danger-text hidden">生产只读锁定</span></div>
+        <div class="form-2col"><div><label class="field-lbl" for="cfgAlias">实例别名 (可选)</label><input id="cfgAlias" type="text" class="input-full" placeholder="shop-test"></div><div><label class="field-lbl" for="cfgEnv">环境类型</label><select id="cfgEnv" class="input-full"><option value="development">development (开发)</option><option value="test" selected>test (测试)</option><option value="preproduction">preproduction (预发只读)</option><option value="production">production (生产只读)</option></select></div></div>
+        <div class="form-3col"><div class="col-span-2"><label class="field-lbl" for="cfgHost">主机地址 (Host)</label><input id="cfgHost" type="text" class="input-full" placeholder="127.0.0.1 或 rds.aliyuncs.com"></div><div><label class="field-lbl" for="cfgPort">端口</label><input id="cfgPort" type="number" class="input-full" value="3306" min="1" max="65535"></div></div>
+        <div class="form-2col"><div><label class="field-lbl" for="cfgUser">用户名</label><input id="cfgUser" type="text" class="input-full" placeholder="db_user"></div><div><label class="field-lbl" for="cfgPassword">密码（新增必填 / 编辑留空保留）</label><input id="cfgPassword" type="password" class="input-full" placeholder="••••••••"></div></div>
+        <div class="form-2col"><div><label class="field-lbl" for="cfgDb">默认数据库 (可选)</label><input id="cfgDb" type="text" class="input-full" placeholder="app_db"></div><div><label class="field-lbl" for="cfgTls">TLS 模式</label><select id="cfgTls" class="input-full"><option value="none">none (无 TLS / 内网 VPN)</option><option value="verify-identity">verify-identity (严格 TLS)</option></select></div></div>
+        <div id="cfgProdNonSslWrap" class="hidden"><label class="chk-inline danger-text"><input type="checkbox" id="cfgAllowProdNonSsl"> 确认生产/预生产环境允许非 TLS 连接（高风险）</label></div>
+        <div id="cfgTlsExtra" class="form-stack hidden"><div><label class="field-lbl" for="cfgTlsSni">TLS ServerName (SNI)</label><input id="cfgTlsSni" type="text" class="input-full" placeholder="db.internal"></div><div><label class="field-lbl" for="cfgTlsCaPem">CA 证书 PEM（编辑留空保留已存 certs/ 证书）</label><textarea id="cfgTlsCaPem" rows="3" class="input-full mono" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea></div></div>
+      </div>
+      <div id="srvPinSection" class="d-sec hidden">
+        <div class="sec-hd"><span>2. Socket 出口网卡直绑</span><span class="mono accent-text">IP_UNICAST_IF</span></div>
+        <div class="form-2col"><div><label class="field-lbl" for="pinNic">选择本机网卡</label><select id="pinNic" class="input-full"></select></div><div><label class="field-lbl" for="pinIp">核验源 IPv4</label><input id="pinIp" type="text" class="input-full" placeholder="198.18.0.0"></div></div>
+        <div class="row-gap"><button type="button" id="btnPinApply" class="btn-pri">绑定出口</button><button type="button" id="btnPinDisable" class="btn-ghost">解除绑定</button></div>
+      </div>
+      <div id="srvPinHint" class="muted small hidden">保存实例后，可在编辑模式中配置 Socket 出口网卡直绑（IP_UNICAST_IF）。</div>
+      <div class="d-sec">
+        <div class="sec-hd"><span>会话铁笼护栏与生命周期</span></div>
+        <div class="form-3col"><div><label class="field-lbl" for="cfgSelectLimit">SELECT 上限</label><input id="cfgSelectLimit" type="number" class="input-full" value="500" min="1"></div><div><label class="field-lbl" for="cfgMaxExecMs">超时 (ms)</label><input id="cfgMaxExecMs" type="number" class="input-full" value="10000" min="100"></div><div><label class="field-lbl" for="cfgMaxJoin">Max Join Size</label><input id="cfgMaxJoin" type="number" class="input-full" value="1000000" min="1000"></div></div>
+        <label class="chk-inline"><input type="checkbox" id="cfgAllowDDL"> 允许写操作 / DDL (非生产)</label>
+        <label class="chk-inline"><input type="checkbox" id="cfgRequireHumanCommit"> 要求人工签批写入 (拦截 MCP 自动提交，仅允许本机 UI / CLI 签批)</label>
+      </div>
+    </div>
+    <div id="srvFormFooter" class="modal-footer"><button type="button" id="btnSaveServerCfg" class="btn-pri flex-1">保存实例并托管凭据</button><button type="button" id="btnCfgDiscover" class="btn-ghost hidden">立即探测</button><button type="button" id="btnRetireToggle" class="btn-ghost hidden">停用</button><button type="button" id="btnDeleteServer" class="btn-xs btn-danger hidden">删除</button><button type="button" id="btnCancelSrvForm" class="btn-ghost">关闭</button></div>
+    <div id="srvTabEnv" class="form-stack hidden">
+      <div id="envDropZone" class="drop-zone"><span>将 <code>.env</code> 文件拖拽到此处，或 </span><label class="link-lbl">选择本地文件<input id="envFilePicker" type="file" accept=".env,text/plain" class="hidden"></label></div>
+      <div><label class="field-lbl" for="impAlias">实例别名 (可选)</label><input id="impAlias" type="text" class="input-full" placeholder="shop-dev"></div>
+      <div><label class="field-lbl" for="impEnv">.env 内容（密码仅写入 OS 原生凭据库，磁盘不落盘）</label><textarea id="impEnv" rows="6" class="input-full mono" placeholder="AGENT_DB_ENV=dev&#10;DB_HOST=127.0.0.1&#10;DB_PORT=3306&#10;DB_USER=root&#10;DB_PASSWORD=...&#10;DB_SSL=0"></textarea></div>
+      <label class="chk-inline"><input type="checkbox" id="impUpdate" checked> 若实例已存在则更新配置</label>
+      <div class="row-gap-end"><button type="button" id="btnCancelImport" class="btn-ghost">取消</button><button type="button" id="btnSubmitImport" class="btn-pri">导入并托管凭据</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalCmd" class="modal-backdrop hidden"><div class="modal-card cmd-card"><div class="cmd-input-wrap"><input id="cmdSearchInput" type="text" class="cmd-input" placeholder="输入命令、实例别名、表名或切换视图 (↑↓ 选择 · Enter 执行 · Esc 关闭)..."></div><div id="cmdList" class="cmd-list"></div></div></div>
+<div id="modalConfirm" class="modal-backdrop hidden" data-confirm-modal="1" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card confirm-card">
+    <div class="p-head"><strong id="confirmTitle">确认操作</strong></div>
+    <div id="confirmMessage" class="form-stack"></div>
+    <div class="modal-footer row-gap-end"><button type="button" id="btnConfirmCancel" class="btn-ghost">取消</button><button type="button" id="btnConfirmOk" class="btn-pri">确认</button></div>
+  </div>
+</div>
+<div id="shutdownOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card confirm-card">
+    <div class="p-head"><strong class="danger-text">● 本地管理台已安全关闭</strong></div>
+    <div class="form-stack muted">后端服务进程已优雅退出，所有会话令牌已失效，您可以安全关闭此浏览器标签页。</div>
+  </div>
+</div>
+<div id="toastStack" class="toast-stack"></div>
+</body>
+</html>

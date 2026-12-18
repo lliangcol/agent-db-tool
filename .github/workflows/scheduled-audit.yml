@@ -1,0 +1,37 @@
+name: Scheduled Deep Audit
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - name: Run long-duration fuzzing (2m per target)
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          go test -fuzz=FuzzInspectSQL -fuzztime=2m ./internal/guard
+          go test -fuzz=FuzzParseEnv -fuzztime=2m ./internal/secret
+          go test -fuzz=FuzzReadMCPMessage -fuzztime=2m ./internal/mcp
+          go test -fuzz=FuzzCheckGrantLine -fuzztime=2m ./internal/dbcore
+          go test -fuzz=FuzzRenderHTMLReport -fuzztime=2m ./internal/viz
+      - name: Install MariaDB and run real E2E with race detector
+        env:
+          AGENT_DB_REQUIRE_MARIADB_E2E: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-server mariadb-client
+          sudo systemctl stop mariadb || true
+          go test -race -count=1 ./...

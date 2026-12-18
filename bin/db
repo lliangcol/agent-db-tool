@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  TARGET="$(readlink "$SOURCE")"
+  if [[ "$TARGET" != /* ]]; then
+    SOURCE="$DIR/$TARGET"
+  else
+    SOURCE="$TARGET"
+  fi
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+if [[ -x "$ROOT/bin/agent-db" ]]; then
+  exec "$ROOT/bin/agent-db" "$@"
+fi
+BIN_EXT=""
+case "$(uname -s 2>/dev/null || true)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if [[ -f "$ROOT/bin/agent-db.exe" ]]; then
+      exec "$ROOT/bin/agent-db.exe" "$@"
+    fi
+    BIN_EXT=".exe"
+    ;;
+esac
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/agent-db-run.XXXXXX")"
+CHILD_PID=""
+cleanup() {
+  rm -rf "$TMP_DIR"
+}
+forward_sig() {
+  local sig="$1"
+  local code="$2"
+  if [[ -n "$CHILD_PID" ]]; then
+    kill -s "$sig" "$CHILD_PID" 2>/dev/null || true
+    wait "$CHILD_PID" 2>/dev/null || true
+  fi
+  cleanup
+  exit "$code"
+}
+trap cleanup EXIT
+trap 'forward_sig INT 130' INT
+trap 'forward_sig TERM 143' TERM
+TMP_BIN="$TMP_DIR/agent-db$BIN_EXT"
+go build -C "$ROOT" -o "$TMP_BIN" ./cmd/agent-db
+"$TMP_BIN" "$@" <&0 &
+CHILD_PID=$!
+set +e
+wait "$CHILD_PID"
+STATUS=$?
+set -e
+CHILD_PID=""
+exit "$STATUS"

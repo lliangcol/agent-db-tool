@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>agent-db-tool Report</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--fg:#e6edf3;--muted:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;--err:#f85149;--chip:#21262d}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{margin:0 0 6px;font-size:18px}
+.note{margin:4px 0 8px;padding:8px 10px;border-left:3px solid var(--acc);background:#1c2533;border-radius:4px;white-space:pre-wrap}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--chip);border:1px solid var(--border);font-size:11px;color:var(--fg)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.err{border-color:var(--err);color:var(--err)}
+.warn-box{background:#2d2208;border:1px solid var(--warn);color:#f2cc60;padding:8px 12px;border-radius:6px;font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px}
+.tab{background:var(--chip);color:var(--fg);border:1px solid var(--border);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+.tab.active{background:var(--acc);color:#0d1117;border-color:var(--acc);font-weight:600}
+.btn{background:var(--chip);color:var(--fg);border:1px solid var(--border);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+.btn:hover{border-color:var(--acc)}
+.hidden{display:none!important}
+.tbl-wrap{overflow:auto;max-height:480px;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th{position:sticky;top:0;background:#1c2128;font-weight:600;color:var(--muted)}
+tr:hover td{background:#1f242c;cursor:pointer}
+tr.anom-error td{background:rgba(248,81,73,.12)}
+tr.anom-warn td{background:rgba(210,153,34,.12)}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}
+.bar-lbl{width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.bar-track{flex:1;height:14px;background:var(--chip);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--acc)}
+.bar-cnt{width:64px;text-align:right;font-family:monospace;font-size:11px;color:var(--muted)}
+.tl-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.tl-ds{width:120px;font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.tl-track{flex:1;position:relative;height:24px;background:var(--chip);border-radius:4px}
+.tl-dot{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;background:var(--acc);cursor:pointer;border:2px solid var(--bg)}
+.tl-dot.err{background:var(--err)}.tl-dot.warn{background:var(--warn)}
+.inspector{position:fixed;right:16px;bottom:16px;width:420px;max-width:calc(100vw - 32px);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--acc);border-radius:8px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:99}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.row-gap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.input{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<script id="report-data" type="application/json">__AGENT_DB_REPORT_JSON__</script>
+<script>
+(function(){
+  'use strict';
+  const rawEl = document.getElementById('report-data');
+  const data = JSON.parse(rawEl ? rawEl.textContent : '{}');
+  const app = document.getElementById('app');
+
+  function el(tag, cls, txt){
+    const n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt !== undefined && txt !== null) n.textContent = String(txt);
+    return n;
+  }
+  function svgEl(tag, attrs){
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for(const [k,v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+    return n;
+  }
+  function sanitizeFormulaCell(s){
+    if(s === null || s === undefined) return '';
+    const str = String(s);
+    if(!str) return '';
+    if(/^[ \t\r\n]*[=+\-@]/.test(str) || str.startsWith('\t')) return "'" + str;
+    return str;
+  }
+  function exportCSV(ds){
+    const lines = [];
+    const esc = (v) => '"' + sanitizeFormulaCell(v).replace(/"/g, '""') + '"';
+    lines.push((ds.columns || []).map(c => esc(c.displayName || c.name)).join(','));
+    for(const row of (ds.rows || [])){
+      lines.push(row.map(v => v === null || v === undefined ? '' : esc(v)).join(','));
+    }
+    const blob = new Blob([lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (ds.alias || 'dataset') + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  let inspector = null;
+  function showInspector(dsAlias, rowIdx, cols, row){
+    if(inspector) inspector.remove();
+    inspector = el('div', 'inspector');
+    const head = el('div', 'hdr');
+    head.appendChild(el('strong', '', dsAlias + ' #' + rowIdx));
+    const closeBtn = el('button', 'btn', '关闭');
+    closeBtn.addEventListener('click', () => { inspector.remove(); inspector = null; });
+    head.appendChild(closeBtn);
+    inspector.appendChild(head);
+    const tbl = el('table');
+    (cols || []).forEach((c, i) => {
+      const tr = el('tr');
+      tr.appendChild(el('th', 'mono', c.displayName || c.name));
+      const v = row[i];
+      tr.appendChild(el('td', 'mono', v === null || v === undefined ? 'NULL' : String(v)));
+      tbl.appendChild(tr);
+    });
+    inspector.appendChild(tbl);
+    document.body.appendChild(inspector);
+  }
+
+  // Header
+  const hdrCard = el('div', 'card');
+  const hdrTop = el('div', 'hdr');
+  const titleBox = el('div');
+  titleBox.appendChild(el('h1', '', data.title || 'agent-db-tool Report'));
+  if(data.summaryNote) titleBox.appendChild(el('div', 'note', data.summaryNote));
+  const meta = el('div', 'meta');
+  meta.appendChild(el('span', 'chip', 'Timezone: ' + (data.timezone || 'UTC')));
+  meta.appendChild(el('span', 'chip', 'Generated: ' + (data.generatedAt || '')));
+  meta.appendChild(el('span', data.redacted ? 'chip ok' : 'chip warn', data.redacted ? '已脱敏 (' + (data.redactedColumns || []).length + ' 列)' : '未脱敏'));
+  if(data.truncated) meta.appendChild(el('span', 'chip warn', '已截断'));
+  titleBox.appendChild(meta);
+  hdrTop.appendChild(titleBox);
+  hdrCard.appendChild(hdrTop);
+  if(data.warnings && data.warnings.length){
+    const wb = el('div', 'warn-box');
+    data.warnings.forEach(w => wb.appendChild(el('div', '', '⚠ ' + w)));
+    hdrCard.appendChild(wb);
+  }
+  app.appendChild(hdrCard);
+
+  const state = { activeTab: 'data', filterDs: '', filterCol: '', filterVal: '' };
+  const tabsBar = el('div', 'tabs');
+  const contentHost = el('div');
+  const tabs = [{id: 'data', label: '明细数据 (' + (data.datasets || []).length + ')'}];
+  if((data.links || []).length) tabs.unshift({id: 'graph', label: '关联图谱 (' + data.links.length + ')'});
+  if(data.timeline && data.timeline.enabled) tabs.unshift({id: 'timeline', label: '时序泳道'});
+  if((data.diffMatrices || []).length) tabs.push({id: 'diff', label: '核对矩阵 (' + data.diffMatrices.length + ')'});
+  if(data.stats && data.stats.enabled) tabs.push({id: 'stats', label: '统计下钻'});
+  state.activeTab = tabs[0].id;
+
+  function renderTabs(){
+    tabsBar.textContent = '';
+    tabs.forEach(t => {
+      const b = el('button', 'tab' + (state.activeTab === t.id ? ' active' : ''), t.label);
+      b.addEventListener('click', () => { state.activeTab = t.id; renderTabs(); renderBody(); });
+      tabsBar.appendChild(b);
+    });
+  }
+
+  function renderTimeline(host){
+    const card = el('div', 'card');
+    const evs = (data.timeline && data.timeline.events) || [];
+    const unsched = (data.timeline && data.timeline.unscheduledEvents) || [];
+    if(evs.length){
+      let minT = evs[0].epochMs, maxT = evs[0].epochMs;
+      evs.forEach(e => { if(e.epochMs < minT) minT = e.epochMs; if(e.epochMs > maxT) maxT = e.epochMs; });
+      const span = maxT > minT ? (maxT - minT) : 0;
+      const byDs = new Map();
+      evs.forEach(e => { if(!byDs.has(e.dataset)) byDs.set(e.dataset, []); byDs.get(e.dataset).push(e); });
+      byDs.forEach((list, dsAlias) => {
+        const row = el('div', 'tl-row');
+        row.appendChild(el('div', 'tl-ds mono', dsAlias));
+        const track = el('div', 'tl-track');
+        list.forEach((ev, idx) => {
+          const pct = span > 0 ? ((ev.epochMs - minT) / span) * 92 + 3 : ((idx + 1) / (list.length + 1)) * 90 + 3;
+          const dot = el('div', 'tl-dot' + (ev.severity === 'error' ? ' err' : (ev.severity === 'warn' ? ' warn' : '')));
+          dot.style.left = pct.toFixed(2) + '%';
+          dot.title = ev.label + ' @ ' + ev.rawTime;
+          dot.addEventListener('click', () => {
+            const ds = (data.datasets || []).find(d => d.alias === ev.dataset);
+            if(ds && ds.rows[ev.rowIndex]) showInspector(ds.alias, ev.rowIndex, ds.columns, ds.rows[ev.rowIndex]);
+          });
+          track.appendChild(dot);
+        });
+        row.appendChild(track);
+        card.appendChild(row);
+      });
+    }
+    if(unsched.length){
+      const box = el('div', 'note');
+      box.appendChild(el('strong', '', '未发生 / 异常时间 (' + unsched.length + ')：'));
+      unsched.slice(0, 20).forEach(u => box.appendChild(el('div', 'mono', u.dataset + ' #' + u.rowIndex + ' [' + u.timeStatus + '] ' + u.rawTime)));
+      card.appendChild(box);
+    }
+    host.appendChild(card);
+  }
+
+  function renderGraph(host){
+    const card = el('div', 'card');
+    const dsList = data.datasets || [];
+    const svg = svgEl('svg', {viewBox: '0 0 900 ' + Math.max(160, dsList.length * 76), width: '100%', height: Math.max(160, dsList.length * 76)});
+    const pos = new Map();
+    dsList.forEach((d, i) => {
+      const x = 40 + (i % 3) * 290, y = 24 + Math.floor(i / 3) * 110;
+      pos.set(d.alias, {x, y});
+      const g = svgEl('g');
+      g.appendChild(svgEl('rect', {x, y, width: 220, height: 58, rx: 8, fill: '#21262d', stroke: '#58a6ff'}));
+      const t1 = svgEl('text', {x: x + 12, y: y + 24, fill: '#e6edf3', 'font-size': 13, 'font-weight': 600});
+      t1.textContent = d.alias;
+      const t2 = svgEl('text', {x: x + 12, y: y + 44, fill: '#8b949e', 'font-size': 11});
+      t2.textContent = (d.table || '-') + ' (' + d.embeddedRows + '/' + d.totalRows + ')';
+      g.appendChild(t1); g.appendChild(t2);
+      svg.appendChild(g);
+    });
+    (data.links || []).forEach(l => {
+      const p1 = pos.get(l.from), p2 = pos.get(l.to);
+      if(!p1 || !p2) return;
+      svg.appendChild(svgEl('line', {x1: p1.x + 220, y1: p1.y + 29, x2: p2.x, y2: p2.y + 29, stroke: l.missingParentKeysCount > 0 ? '#f85149' : '#3fb950', 'stroke-width': 2}));
+    });
+    card.appendChild(svg);
+    (data.links || []).forEach(l => {
+      card.appendChild(el('div', 'mono', l.from + '.' + l.fromCols.join(',') + ' -> ' + l.to + '.' + l.toCols.join(',') + ' [' + l.cardinality + ', ' + l.completeness + ', matched=' + l.matchedParentKeys + ', missing=' + l.missingParentKeysCount + ']'));
+    });
+    host.appendChild(card);
+  }
+
+  function renderDiff(host){
+    (data.diffMatrices || []).forEach(dm => {
+      const card = el('div', 'card');
+      card.appendChild(el('strong', '', dm.from + ' -> ' + dm.to + ' [' + dm.completeness + '] 缺失父键: ' + dm.missingCount));
+      if(dm.missingKeys && dm.missingKeys.length){
+        const list = el('div', 'mono');
+        list.textContent = dm.missingKeys.slice(0, 50).join(', ');
+        card.appendChild(list);
+      }
+      host.appendChild(card);
+    });
+  }
+
+  function renderStats(host){
+    const card = el('div', 'card');
+    ((data.stats && data.stats.dimensions) || []).forEach(dim => {
+      const sec = el('div');
+      sec.appendChild(el('strong', '', dim.dataset + '.' + dim.col));
+      const maxC = Math.max(1, ...dim.buckets.map(b => b.count));
+      dim.buckets.forEach(b => {
+        const row = el('div', 'bar-row');
+        row.appendChild(el('div', 'bar-lbl', b.label + ' (' + b.key + ')'));
+        const tr = el('div', 'bar-track');
+        const fill = el('div', 'bar-fill');
+        fill.style.width = ((b.count / maxC) * 100).toFixed(1) + '%';
+        tr.appendChild(fill);
+        row.appendChild(tr);
+        row.appendChild(el('div', 'bar-cnt', String(b.count)));
+        row.addEventListener('click', () => {
+          state.filterDs = dim.dataset; state.filterCol = dim.col; state.filterVal = b.key; state.activeTab = 'data';
+          renderTabs(); renderBody();
+        });
+        sec.appendChild(row);
+      });
+      card.appendChild(sec);
+    });
+    host.appendChild(card);
+  }
+
+  function renderData(host){
+    if(state.filterDs){
+      const fBar = el('div', 'row-gap card');
+      fBar.appendChild(el('span', 'chip', '已过滤: ' + state.filterDs + '.' + state.filterCol + ' = ' + state.filterVal));
+      const clr = el('button', 'btn', '清除过滤');
+      clr.addEventListener('click', () => { state.filterDs = ''; state.filterCol = ''; state.filterVal = ''; renderBody(); });
+      fBar.appendChild(clr);
+      host.appendChild(fBar);
+    }
+    const anomMap = new Map();
+    (data.anomalies || []).forEach(a => anomMap.set(a.dataset + '\0' + a.rowIndex, a.severity));
+    (data.datasets || []).forEach(ds => {
+      const card = el('div', 'card');
+      const head = el('div', 'hdr');
+      head.appendChild(el('strong', '', ds.alias + (ds.table ? ' (' + ds.table + ')' : '') + ' — ' + ds.embeddedRows + '/' + ds.totalRows + ' 行'));
+      const tools = el('div', 'row-gap');
+      const q = el('input', 'input'); q.placeholder = '搜索行...';
+      const expBtn = el('button', 'btn', '导出 CSV');
+      expBtn.addEventListener('click', () => exportCSV(ds));
+      tools.appendChild(q); tools.appendChild(expBtn);
+      head.appendChild(tools);
+      card.appendChild(head);
+
+      const wrap = el('div', 'tbl-wrap');
+      const tbl = el('table');
+      const thead = el('thead'), htr = el('tr');
+      (ds.columns || []).forEach(c => htr.appendChild(el('th', '', c.displayName || c.name)));
+      thead.appendChild(htr); tbl.appendChild(thead);
+      const tbody = el('tbody');
+      const fColIdx = (state.filterDs === ds.alias) ? (ds.columns || []).findIndex(c => (c.displayName || c.name) === state.filterCol) : -1;
+
+      function fillRows(term){
+        tbody.textContent = '';
+        const lt = (term || '').toLowerCase();
+        (ds.rows || []).forEach((row, rIdx) => {
+          if(fColIdx >= 0 && String(row[fColIdx]) !== state.filterVal) return;
+          if(lt && !row.some(v => v !== null && String(v).toLowerCase().includes(lt))) return;
+          const tr = el('tr');
+          const sev = anomMap.get(ds.alias + '\0' + rIdx);
+          if(sev === 'error') tr.className = 'anom-error';
+          else if(sev === 'warn') tr.className = 'anom-warn';
+          row.forEach(v => tr.appendChild(el('td', 'mono', v === null || v === undefined ? 'NULL' : String(v))));
+          tr.addEventListener('click', () => showInspector(ds.alias, rIdx, ds.columns, row));
+          tbody.appendChild(tr);
+        });
+      }
+      fillRows('');
+      q.addEventListener('input', () => fillRows(q.value));
+      tbl.appendChild(tbody); wrap.appendChild(tbl); card.appendChild(wrap);
+      host.appendChild(card);
+    });
+  }
+
+  function renderBody(){
+    contentHost.textContent = '';
+    if(state.activeTab === 'timeline') renderTimeline(contentHost);
+    else if(state.activeTab === 'graph') renderGraph(contentHost);
+    else if(state.activeTab === 'diff') renderDiff(contentHost);
+    else if(state.activeTab === 'stats') renderStats(contentHost);
+    else renderData(contentHost);
+  }
+
+  app.appendChild(tabsBar);
+  app.appendChild(contentHost);
+  renderTabs();
+  renderBody();
+})();
+</script>
+</body>
+</html>

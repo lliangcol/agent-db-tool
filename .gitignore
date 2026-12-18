@@ -1,0 +1,38 @@
+# Local runtime state & build outputs
+.local/
+.workbuddy/
+bin/agent-db
+bin/agent-db.exe
+*.exe
+*.exe~
+*.db
+*.db-wal
+*.db-shm
+
+# Credentials, env files & dumps
+*.env
+*.env.*
+*.env~
+!*.example.env
+!*.env.example
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.csr
+*.dump
+*.sql.gz
+*.sql.zst
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.vs/
+*.log
+*.tmp
+*.bak
