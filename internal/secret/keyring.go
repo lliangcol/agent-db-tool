@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/paths"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/paths"
 	"github.com/zalando/go-keyring"
 )
 

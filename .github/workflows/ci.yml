@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-and-build:
     strategy:
@@ -33,7 +40,7 @@ jobs:
             Write-Error "Forbidden dbcore dependencies: $bad"
             exit 1
           }
-          $badAnalyze = (go list -deps ./internal/sqlanalyze) | Where-Object { $_ -ne 'github.com/lliang/agent-db-tool/internal/sqlanalyze' -and ($_ -eq 'database/sql' -or $_ -like 'database/sql/*' -or $_ -like 'github.com/lliang/agent-db-tool/*' -or ($_ -split '/')[0] -match '\.') }
+          $badAnalyze = (go list -deps ./internal/sqlanalyze) | Where-Object { $_ -ne 'github.com/lliangcol/agent-db-tool/internal/sqlanalyze' -and ($_ -eq 'database/sql' -or $_ -like 'database/sql/*' -or $_ -like 'github.com/lliangcol/agent-db-tool/*' -or ($_ -split '/')[0] -match '\.') }
           if ($badAnalyze) {
             Write-Error "Forbidden sqlanalyze dependencies (stdlib-only, no database/sql): $badAnalyze"
             exit 1

@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/paths"
-	"github.com/lliang/agent-db-tool/internal/viz"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/paths"
+	"github.com/lliangcol/agent-db-tool/internal/viz"
 )
 
 const maxRelationsFileBytes = 1024 * 1024

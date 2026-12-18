@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
 )
 
 func TestCompactResultPagesAndFinalizeQuery(t *testing.T) {

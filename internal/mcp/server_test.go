@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/dbcore"
-	"github.com/lliang/agent-db-tool/internal/engine"
-	"github.com/lliang/agent-db-tool/internal/secret"
-	"github.com/lliang/agent-db-tool/internal/store"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/dbcore"
+	"github.com/lliangcol/agent-db-tool/internal/engine"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/store"
 )
 
 func TestMCPInitializeAndToolsList(t *testing.T) {

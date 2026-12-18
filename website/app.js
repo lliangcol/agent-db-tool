@@ -227,8 +227,8 @@
   const playOutput = document.getElementById('playOutput');
 
   const PROMO_VIDEO_URLS = {
-    en: 'https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082',
-    zh: 'https://github.com/user-attachments/assets/5f9af4b3-6b69-442c-9eac-c0772cb024b8',
+    en: 'https://github.com/user-attachments/assets/fe7badec-a6ab-4804-94f2-0e4fa9658ff5',
+    zh: 'https://github.com/user-attachments/assets/b2d899db-f508-4571-85d6-e9e277858587',
   };
 
   function applyI18n() {
@@ -252,11 +252,11 @@
 
   function adaptRepoLinks() {
     const m = /^([a-z0-9-]+)\.github\.io$/i.exec(window.location.hostname || '');
-    const owner = m ? m[1] : 'lliang';
-    if (owner !== 'lliang') {
-      const prefix = 'https://github.com/lliang/agent-db-tool';
+    const owner = m ? m[1] : 'lliangcol';
+    if (owner !== 'lliangcol') {
+      const prefix = 'https://github.com/lliangcol/agent-db-tool';
       const targetPrefix = 'https://github.com/' + owner + '/agent-db-tool';
-      document.querySelectorAll('a[href^="https://github.com/lliang/agent-db-tool"]').forEach((a) => {
+      document.querySelectorAll('a[href^="https://github.com/lliangcol/agent-db-tool"]').forEach((a) => {
         a.href = targetPrefix + a.getAttribute('href').slice(prefix.length);
       });
       const footerCopy = document.getElementById('footerCopy');
@@ -521,7 +521,7 @@
   });
 
   const installSnippets = {
-    go: 'go install github.com/lliang/agent-db-tool/cmd/agent-db@latest',
+    go: 'go install github.com/lliangcol/agent-db-tool/cmd/agent-db@latest',
     unix: 'CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/agent-db ./cmd/agent-db\n./bin/agent-db mcp',
     win: "$env:CGO_ENABLED = '0'\ngo build -trimpath '-ldflags=-s -w' -o bin/agent-db.exe ./cmd/agent-db\n.\\bin\\agent-db.exe mcp",
   };

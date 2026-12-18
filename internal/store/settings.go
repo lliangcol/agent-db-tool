@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
 )
 
 func (s *Store) GetSetting(key string) (string, bool, error) {

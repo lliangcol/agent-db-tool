@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
 )
 
 type InterfaceInfo struct {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
 )
 
 func TestValidatePinConfig(t *testing.T) {

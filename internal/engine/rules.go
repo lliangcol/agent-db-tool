@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/paths"
-	"github.com/lliang/agent-db-tool/internal/sqlanalyze"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/paths"
+	"github.com/lliangcol/agent-db-tool/internal/sqlanalyze"
 )
 
 const maxRuleFileBytes int64 = 64 * 1024

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
 )
 
 func TestBuildReadCandidatesRotationAndCooldown(t *testing.T) {

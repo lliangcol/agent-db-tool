@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
 )
 
 const QueryPageFlushBatchSize = 16

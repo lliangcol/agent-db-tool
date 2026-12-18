@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/secret"
-	"github.com/lliang/agent-db-tool/internal/store"
-	"github.com/lliang/agent-db-tool/internal/viz"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/store"
+	"github.com/lliangcol/agent-db-tool/internal/viz"
 )
 
 func newTestEngineForReport(t *testing.T) (*Executor, string) {

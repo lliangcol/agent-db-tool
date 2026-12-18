@@ -23,6 +23,7 @@ jobs:
           CGO_ENABLED: '0'
         run: |
           go test -fuzz=FuzzInspectSQL -fuzztime=2m ./internal/guard
+          go test -fuzz=FuzzAnalyzeSQL -fuzztime=2m ./internal/sqlanalyze
           go test -fuzz=FuzzParseEnv -fuzztime=2m ./internal/secret
           go test -fuzz=FuzzReadMCPMessage -fuzztime=2m ./internal/mcp
           go test -fuzz=FuzzCheckGrantLine -fuzztime=2m ./internal/dbcore

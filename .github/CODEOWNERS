@@ -1,0 +1,8 @@
+# Default owner for all files in the repository
+* @lliangcol
+
+# Security-critical boundaries and CI/release workflows
+/internal/guard/   @lliangcol
+/internal/dbcore/  @lliangcol
+/internal/secret/  @lliangcol
+/.github/          @lliangcol

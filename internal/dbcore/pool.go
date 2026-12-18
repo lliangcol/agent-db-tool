@@ -14,10 +14,10 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/netpin"
-	"github.com/lliang/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/netpin"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
 )
 
 const (

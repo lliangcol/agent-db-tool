@@ -13,9 +13,10 @@ Thank you for your interest in contributing to `agent-db-tool`!
 Before modifying code, please review the Architecture Decision Records in `docs/adr/`:
 
 1. **`dbcore` isolation** ([ADR-0001](docs/adr/ADR-0001-control-plane-convergence.md)): `internal/dbcore` must never import `internal/store`, `sqlite`, `adminui`, or `viz`.
-2. **Engine write funnel** ([ADR-0001](docs/adr/ADR-0001-control-plane-convergence.md)): `internal/adminui`, `internal/mcp`, and `cmd/agent-db` must route all state-changing `Store` writes through `internal/engine.Executor`.
-3. **Store audit transaction funnel** ([ADR-0003](docs/adr/ADR-0003-store-tx-funnel-and-split.md)): All `appendAuditTx` calls inside `internal/store` must go through `withAuditedTx` in `internal/store/store.go`.
-4. **Threat model** ([ADR-0002](docs/adr/ADR-0002-threat-model-and-audit-policy.md)): Keep `internal/guard` focused on real agent-safety boundaries; do not add speculative complexity for out-of-scope local-root attackers.
+2. **`sqlanalyze` zero-dependency isolation**: `internal/sqlanalyze` must remain stdlib-only (no `database/sql`, no internal repo packages, and no third-party dependencies).
+3. **Engine write funnel** ([ADR-0001](docs/adr/ADR-0001-control-plane-convergence.md)): `internal/adminui`, `internal/mcp`, and `cmd/agent-db` must route all state-changing `Store` writes through `internal/engine.Executor`.
+4. **Store audit transaction funnel** ([ADR-0003](docs/adr/ADR-0003-store-tx-funnel-and-split.md)): All `appendAuditTx` calls inside `internal/store` must go through `withAuditedTx` in `internal/store/store.go`.
+5. **Threat model** ([ADR-0002](docs/adr/ADR-0002-threat-model-and-audit-policy.md)): Keep `internal/guard` focused on real agent-safety boundaries; do not add speculative complexity for out-of-scope local-root attackers.
 
 ## Local Verification Gates
 
@@ -33,6 +34,7 @@ node --test internal/adminui/static/app_test.mjs
 go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 go test -v -count=1 ./...
 go test -fuzz=FuzzInspectSQL -fuzztime=5s ./internal/guard
+go test -fuzz=FuzzAnalyzeSQL -fuzztime=5s ./internal/sqlanalyze
 go test -fuzz=FuzzParseEnv -fuzztime=5s ./internal/secret
 go test -fuzz=FuzzReadMCPMessage -fuzztime=5s ./internal/mcp
 go test -fuzz=FuzzCheckGrantLine -fuzztime=5s ./internal/dbcore

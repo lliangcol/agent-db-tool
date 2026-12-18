@@ -20,12 +20,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/engine"
-	"github.com/lliang/agent-db-tool/internal/guard"
-	"github.com/lliang/agent-db-tool/internal/netpin"
-	"github.com/lliang/agent-db-tool/internal/store"
-	"github.com/lliang/agent-db-tool/internal/viz"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/engine"
+	"github.com/lliangcol/agent-db-tool/internal/guard"
+	"github.com/lliangcol/agent-db-tool/internal/netpin"
+	"github.com/lliangcol/agent-db-tool/internal/store"
+	"github.com/lliangcol/agent-db-tool/internal/viz"
 )
 
 //go:embed static/*

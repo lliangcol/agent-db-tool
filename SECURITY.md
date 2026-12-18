@@ -6,7 +6,7 @@
 
 If you discover a security issue in `agent-db-tool` (such as a guardrail + database-cage bypass, credential leakage, local Admin UI cross-origin access, or audit-chain tampering), please report it privately via **GitHub Security Advisories**:
 
-- https://github.com/lliang/agent-db-tool/security/advisories/new
+- https://github.com/lliangcol/agent-db-tool/security/advisories/new
 
 Please include:
 1. A clear description of the vulnerability and affected component(s).

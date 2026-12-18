@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/guard"
-	"github.com/lliang/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/guard"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
 )
 
 func TestV1ToV2MigrationExportsServersAndCerts(t *testing.T) {

@@ -2,19 +2,24 @@
 
 [English](README.md) | 简体中文
 
-[![CI](https://github.com/lliang/agent-db-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/lliang/agent-db-tool/actions/workflows/ci.yml)
+[![CI](https://github.com/lliangcol/agent-db-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/lliangcol/agent-db-tool/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/lliangcol/agent-db-tool?sort=semver)](https://github.com/lliangcol/agent-db-tool/releases/latest)
 [![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go)](https://go.dev/)
+[![Go Report Card](https://goreportcard.com/badge/github.com/lliangcol/agent-db-tool)](https://goreportcard.com/report/github.com/lliangcol/agent-db-tool)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Website-Live%20Demo-10b981)](https://lliangcol.github.io/agent-db-tool/)
 
 面向 AI Agent 与工程师的零 CGO、单二进制 **受控 MySQL / MariaDB 访问网关**。
 
 提供纵深防御的只读事务铁笼、带人工签批门禁的两阶段受控写入、操作系统级凭据隔离以及防篡改本地审计链，并通过 **CLI**、**MCP（Model Context Protocol）** 与 **本地 Web 管理台** 对外服务。
 
+> **[交互式官网与在线演示](https://lliangcol.github.io/agent-db-tool/)** · **[更新日志](CHANGELOG.md)** · **[图解说明手册](docs/guide/README.md)**
+
 ---
 
 ## 60 秒全功能演示
 
-https://github.com/user-attachments/assets/5f9af4b3-6b69-442c-9eac-c0772cb024b8
+https://github.com/user-attachments/assets/b2d899db-f508-4571-85d6-e9e277858587
 
 ---
 
@@ -37,17 +42,31 @@ https://github.com/user-attachments/assets/5f9af4b3-6b69-442c-9eac-c0772cb024b8
 
 ---
 
+## 为什么选择 `agent-db-tool`？
+
+| 能力维度 | 裸连 DB MCP | 通用 SQL 客户端 | `agent-db-tool` |
+| :--- | :--- | :--- | :--- |
+| **只读安全隔离** | 仅靠 Prompt / 正则 | 依赖人工自律 | 词法护栏 + 数据库 `READ ONLY` 事务铁笼 + `EXPLAIN` 扫描预算 |
+| **写入治理** | 直接执行或完全禁用 | 直接执行 | 两阶段 `preview` -> `commit`，支持强制人工签批门禁 |
+| **凭据安全** | 明文 `.env` / JSON | 本地配置文件 | 操作系统凭据库（`go-keyring`）+ 错误/日志/报告自动脱敏 |
+| **部署形态** | Node / Python / Docker | 重量级桌面端 | 单一 `CGO_ENABLED=0` 静态二进制（CLI + MCP + Web 管理台） |
+| **审计与报告** | 普通文本日志 | 导出 CSV/JSON | 哈希链防篡改 SQLite 审计账本 + 零外链脱敏 HTML 报告 |
+
+---
+
 ## 安装
 
 ### 方式一：`go install`（需 Go 1.26+）
 
 ```bash
-go install github.com/lliang/agent-db-tool/cmd/agent-db@latest
+go install github.com/lliangcol/agent-db-tool/cmd/agent-db@latest
 ```
+
+> **说明：** 由于 `go.mod` 未带 `/v2` 主版本后缀，`@latest` 会拉取 `main` 分支最新构建而非 `v2.x` 标签；如需固定版本化的 `v2.x` 预编译包（含 SHA-256 校验与构建溯源），请使用方式二（GitHub Releases）。
 
 ### 方式二：下载预编译二进制
 
-前往 [GitHub Releases](https://github.com/lliang/agent-db-tool/releases) 下载对应系统与架构的压缩包，将 `agent-db`（或 `agent-db.exe`）放入 `PATH`。
+前往 [GitHub Releases](https://github.com/lliangcol/agent-db-tool/releases) 下载对应系统与架构的压缩包，将 `agent-db`（或 `agent-db.exe`）放入 `PATH`。
 
 ### 方式三：源码编译
 
@@ -150,6 +169,7 @@ node --test internal/adminui/static/app_test.mjs
 go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 go test -v -count=1 ./...
 go test -fuzz=FuzzInspectSQL -fuzztime=5s ./internal/guard
+go test -fuzz=FuzzAnalyzeSQL -fuzztime=5s ./internal/sqlanalyze
 go test -fuzz=FuzzParseEnv -fuzztime=5s ./internal/secret
 go test -fuzz=FuzzReadMCPMessage -fuzztime=5s ./internal/mcp
 go test -fuzz=FuzzCheckGrantLine -fuzztime=5s ./internal/dbcore
@@ -174,6 +194,15 @@ go test -fuzz=FuzzRenderHTMLReport -fuzztime=5s ./internal/viz
 - **图解说明手册（零基础可读）**：[docs/guide/README.md](docs/guide/README.md)
 - **安全策略**：[SECURITY.md](SECURITY.md)
 - **贡献指南**：[CONTRIBUTING.md](CONTRIBUTING.md)
+
+---
+
+## 社区与支持
+
+- **问题咨询与方案讨论**：[GitHub Discussions](https://github.com/lliangcol/agent-db-tool/discussions)
+- **缺陷反馈与功能建议**：[GitHub Issues](https://github.com/lliangcol/agent-db-tool/issues/new/choose)
+- **安全漏洞私密披露**：[GitHub Security Advisories](https://github.com/lliangcol/agent-db-tool/security/advisories/new)
+- **更新日志与版本发布**：[CHANGELOG.md](CHANGELOG.md) · [GitHub Releases](https://github.com/lliangcol/agent-db-tool/releases)
 
 ---
 

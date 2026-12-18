@@ -1,4 +1,4 @@
-module github.com/lliang/agent-db-tool
+module github.com/lliangcol/agent-db-tool
 
 go 1.26.0
 

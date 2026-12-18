@@ -11,10 +11,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/dbcore"
-	"github.com/lliang/agent-db-tool/internal/guard"
-	"github.com/lliang/agent-db-tool/internal/netpin"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/dbcore"
+	"github.com/lliangcol/agent-db-tool/internal/guard"
+	"github.com/lliangcol/agent-db-tool/internal/netpin"
 )
 
 const (

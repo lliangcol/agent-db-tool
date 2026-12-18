@@ -12,9 +12,9 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/guard"
-	"github.com/lliang/agent-db-tool/internal/sqlanalyze"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/guard"
+	"github.com/lliangcol/agent-db-tool/internal/sqlanalyze"
 )
 
 const maxAnalyzeBaseTables = 16

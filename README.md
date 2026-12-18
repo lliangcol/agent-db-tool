@@ -2,19 +2,24 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[![CI](https://github.com/lliang/agent-db-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/lliang/agent-db-tool/actions/workflows/ci.yml)
+[![CI](https://github.com/lliangcol/agent-db-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/lliangcol/agent-db-tool/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/lliangcol/agent-db-tool?sort=semver)](https://github.com/lliangcol/agent-db-tool/releases/latest)
 [![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go)](https://go.dev/)
+[![Go Report Card](https://goreportcard.com/badge/github.com/lliangcol/agent-db-tool)](https://goreportcard.com/report/github.com/lliangcol/agent-db-tool)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Website-Live%20Demo-10b981)](https://lliangcol.github.io/agent-db-tool/)
 
 A zero-CGO, single-binary **controlled MySQL / MariaDB access gateway** built for AI Agents and engineers.
 
 It enforces defense-in-depth read-only isolation, two-phase controlled writes with human approval gates, OS-keyring credential isolation, and a tamper-evident local audit ledger—exposed over **CLI**, **MCP (Model Context Protocol)**, and a **local Web Admin UI**.
 
+> **[Interactive Website & Live Demo](https://lliangcol.github.io/agent-db-tool/)** · **[Release Notes](CHANGELOG.md)** · **[Illustrated Guide (ZH)](docs/guide/README.md)**
+
 ---
 
 ## 60s Product Walkthrough
 
-https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082
+https://github.com/user-attachments/assets/fe7badec-a6ab-4804-94f2-0e4fa9658ff5
 
 ---
 
@@ -37,17 +42,31 @@ https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082
 
 ---
 
+## Why `agent-db-tool`?
+
+| Capability | Raw DB MCP | Generic SQL Client | `agent-db-tool` |
+| :--- | :--- | :--- | :--- |
+| **Read-Only Isolation** | Prompt / regex only | Manual discipline | Lexical guard + DB `READ ONLY` tx cage + `EXPLAIN` scan budget |
+| **Write Governance** | Direct execution or disabled | Direct execution | Two-phase `preview` -> `commit` with optional human approval gate |
+| **Credential Storage** | Plaintext `.env` / JSON | Local config files | OS Keyring (`go-keyring`) + automatic output/report redaction |
+| **Deployment** | Node / Python / Docker | Heavy desktop app | Single `CGO_ENABLED=0` static binary (CLI + MCP + Web Admin UI) |
+| **Audit & Reports** | Plain logs | Export CSV/JSON | Hash-chained SQLite audit ledger + offline redacted HTML reports |
+
+---
+
 ## Installation
 
 ### Option 1: `go install` (Go 1.26+)
 
 ```bash
-go install github.com/lliang/agent-db-tool/cmd/agent-db@latest
+go install github.com/lliangcol/agent-db-tool/cmd/agent-db@latest
 ```
+
+> **Note:** Because `go.mod` uses the unversioned module path, `@latest` installs from the `main` branch rather than `v2.x` tags. For pinned `v2.x` release binaries with SHA-256 checksums and provenance attestations, use Option 2 (GitHub Releases).
 
 ### Option 2: Prebuilt Binaries
 
-Download the archive for your OS/architecture from [GitHub Releases](https://github.com/lliang/agent-db-tool/releases) and place `agent-db` (or `agent-db.exe`) on your `PATH`.
+Download the archive for your OS/architecture from [GitHub Releases](https://github.com/lliangcol/agent-db-tool/releases) and place `agent-db` (or `agent-db.exe`) on your `PATH`.
 
 ### Option 3: Build from Source
 
@@ -150,6 +169,7 @@ node --test internal/adminui/static/app_test.mjs
 go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 go test -v -count=1 ./...
 go test -fuzz=FuzzInspectSQL -fuzztime=5s ./internal/guard
+go test -fuzz=FuzzAnalyzeSQL -fuzztime=5s ./internal/sqlanalyze
 go test -fuzz=FuzzParseEnv -fuzztime=5s ./internal/secret
 go test -fuzz=FuzzReadMCPMessage -fuzztime=5s ./internal/mcp
 go test -fuzz=FuzzCheckGrantLine -fuzztime=5s ./internal/dbcore
@@ -174,6 +194,15 @@ go test -fuzz=FuzzRenderHTMLReport -fuzztime=5s ./internal/viz
 - **Illustrated User Guide (Chinese)**: [docs/guide/README.md](docs/guide/README.md)
 - **Security Policy**: [SECURITY.md](SECURITY.md)
 - **Contributing Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+---
+
+## Community & Support
+
+- **Questions & Ideas**: [GitHub Discussions](https://github.com/lliangcol/agent-db-tool/discussions)
+- **Bug Reports & Feature Requests**: [GitHub Issues](https://github.com/lliangcol/agent-db-tool/issues/new/choose)
+- **Security Vulnerabilities**: Report privately via [GitHub Security Advisories](https://github.com/lliangcol/agent-db-tool/security/advisories/new)
+- **Changelog & Releases**: [CHANGELOG.md](CHANGELOG.md) · [GitHub Releases](https://github.com/lliangcol/agent-db-tool/releases)
 
 ---
 

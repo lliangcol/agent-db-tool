@@ -15,15 +15,15 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/catalog"
-	"github.com/lliang/agent-db-tool/internal/dbcore"
-	"github.com/lliang/agent-db-tool/internal/guard"
-	"github.com/lliang/agent-db-tool/internal/paths"
-	"github.com/lliang/agent-db-tool/internal/secret"
-	"github.com/lliang/agent-db-tool/internal/sqlanalyze"
-	"github.com/lliang/agent-db-tool/internal/store"
-	"github.com/lliang/agent-db-tool/internal/viz"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/dbcore"
+	"github.com/lliangcol/agent-db-tool/internal/guard"
+	"github.com/lliangcol/agent-db-tool/internal/paths"
+	"github.com/lliangcol/agent-db-tool/internal/secret"
+	"github.com/lliangcol/agent-db-tool/internal/sqlanalyze"
+	"github.com/lliangcol/agent-db-tool/internal/store"
+	"github.com/lliangcol/agent-db-tool/internal/viz"
 )
 
 const (

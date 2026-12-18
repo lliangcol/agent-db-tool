@@ -8,11 +8,14 @@
   <meta name="theme-color" content="#090a0f">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lliangcol.github.io/agent-db-tool/">
   <meta property="og:title" content="agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents">
   <meta property="og:description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, deterministic SQL tuning analyzer, and offline redacted HTML report engine for AI Agents.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://lliangcol.github.io/agent-db-tool/assets/video-poster.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents">
   <meta name="twitter:description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, and deterministic SQL tuning analyzer.">
+  <meta name="twitter:image" content="https://lliangcol.github.io/agent-db-tool/assets/video-poster.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -35,7 +38,7 @@
       </nav>
       <div class="nav-actions">
         <button type="button" id="langToggle" class="btn btn-sm" aria-label="Switch language">中文</button>
-        <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <button type="button" id="menuToggle" class="btn btn-sm menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu">☰</button>
       </div>
     </div>
@@ -67,10 +70,10 @@
           <div class="hero-ctas">
             <a href="#video-demo" class="btn btn-primary" data-i18n="hero.ctaVideo">Watch 60s Demo</a>
             <a href="#playground" class="btn" data-i18n="hero.ctaDemo">Try Interactive Demo</a>
-            <a href="https://github.com/lliang/agent-db-tool/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="hero.ctaDownload">Download v2.1.0</a>
+            <a href="https://github.com/lliangcol/agent-db-tool/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="hero.ctaDownload">Download v2.1.0</a>
           </div>
           <div class="cmd-bar">
-            <code id="heroInstallCmd">go install github.com/lliang/agent-db-tool/cmd/agent-db@latest</code>
+            <code id="heroInstallCmd">go install github.com/lliangcol/agent-db-tool/cmd/agent-db@latest</code>
             <button type="button" class="btn btn-sm copy-btn" data-copy-target="heroInstallCmd" data-i18n="btn.copy">Copy</button>
           </div>
         </div>
@@ -105,7 +108,7 @@
           <p data-i18n="vid.sub">Recorded from isolated real MariaDB &amp; Admin UI runs at 60fps. Switch site language in the top right to play the English or Chinese narrated edition.</p>
         </div>
         <div class="video-shell">
-          <video id="promoVideo" class="video-player" controls playsinline preload="metadata" poster="./assets/video-poster.png" src="https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082"></video>
+          <video id="promoVideo" class="video-player" controls playsinline preload="metadata" poster="./assets/video-poster.png" src="https://github.com/user-attachments/assets/fe7badec-a6ab-4804-94f2-0e4fa9658ff5"></video>
         </div>
       </div>
     </section>
@@ -315,11 +318,11 @@
           </div>
 
           <div class="doc-links">
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0001-control-plane-convergence.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr1">ADR-0001 Control Plane ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0002-threat-model-and-audit-policy.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr2">ADR-0002 Threat Model ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0003-store-tx-funnel-and-split.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr3">ADR-0003 Audit Funnel ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/spec/sql-tuning-analyze.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.spec">SQL Tuning Spec ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/guide/README.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.guide">Illustrated Guide (ZH) ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool/blob/main/docs/adr/ADR-0001-control-plane-convergence.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr1">ADR-0001 Control Plane ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool/blob/main/docs/adr/ADR-0002-threat-model-and-audit-policy.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr2">ADR-0002 Threat Model ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool/blob/main/docs/adr/ADR-0003-store-tx-funnel-and-split.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr3">ADR-0003 Audit Funnel ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool/blob/main/docs/spec/sql-tuning-analyze.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.spec">SQL Tuning Spec ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliangcol/agent-db-tool/blob/main/docs/guide/README.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.guide">Illustrated Guide (ZH) ↗</a>
           </div>
         </div>
       </div>
@@ -365,7 +368,7 @@
               <button type="button" class="btn btn-sm copy-btn" data-copy-target="installCode" data-i18n="btn.copy">Copy</button>
             </div>
             <div style="padding:18px;">
-              <pre id="installCode" class="code-pane">go install github.com/lliang/agent-db-tool/cmd/agent-db@latest</pre>
+              <pre id="installCode" class="code-pane">go install github.com/lliangcol/agent-db-tool/cmd/agent-db@latest</pre>
             </div>
           </div>
         </div>
@@ -402,12 +405,12 @@
 
   <footer>
     <div class="container footer-inner">
-      <div id="footerCopy">agent-db-tool · Apache License 2.0 · Copyright 2026 lliang</div>
+      <div id="footerCopy">agent-db-tool · Apache License 2.0 · Copyright 2026 lliangcol</div>
       <div class="footer-links">
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="foot.license">License</a>
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.security">Security</a>
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.contrib">Contributing</a>
-        <a href="https://github.com/lliang/agent-db-tool/releases" target="_blank" rel="noopener noreferrer" data-i18n="foot.releases">Releases</a>
+        <a href="https://github.com/lliangcol/agent-db-tool/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="foot.license">License</a>
+        <a href="https://github.com/lliangcol/agent-db-tool/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.security">Security</a>
+        <a href="https://github.com/lliangcol/agent-db-tool/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.contrib">Contributing</a>
+        <a href="https://github.com/lliangcol/agent-db-tool/releases" target="_blank" rel="noopener noreferrer" data-i18n="foot.releases">Releases</a>
       </div>
     </div>
   </footer>

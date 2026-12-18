@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lliang/agent-db-tool/internal/apperr"
-	"github.com/lliang/agent-db-tool/internal/engine"
-	"github.com/lliang/agent-db-tool/internal/paths"
-	"github.com/lliang/agent-db-tool/internal/store"
-	"github.com/lliang/agent-db-tool/skills"
+	"github.com/lliangcol/agent-db-tool/internal/apperr"
+	"github.com/lliangcol/agent-db-tool/internal/engine"
+	"github.com/lliangcol/agent-db-tool/internal/paths"
+	"github.com/lliangcol/agent-db-tool/internal/store"
+	"github.com/lliangcol/agent-db-tool/skills"
 )
 
 const (
