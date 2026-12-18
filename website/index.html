@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents</title>
+  <meta name="description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, deterministic SQL tuning analyzer, and offline redacted HTML report engine for AI Agents.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">&gt;_</span>
+        <span>agent-db-tool</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#playground" data-i18n="nav.demo">Live Demo</a>
+        <a href="#report-demo" data-i18n="nav.report">Report</a>
+        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="#mcp" data-i18n="nav.mcp">MCP</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" id="langToggle" class="btn btn-sm" aria-label="Switch language">中文</button>
+        <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-badge">
+            <span class="pill-dot"></span>
+            <span data-i18n="hero.badge">Zero-CGO · Apache-2.0 · v2.1.0</span>
+          </div>
+          <h1 data-i18n="hero.title">Safe, Auditable MySQL &amp; MariaDB Access for AI Agents.</h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            A single-binary security gateway exposing CLI, MCP (11 tools / 5 --lite), and a local Admin UI—with defense-in-depth read-only cages, human-gated writes, deterministic SQL tuning, and tamper-evident SQLite audits.
+          </p>
+          <div class="hero-ctas">
+            <a href="#playground" class="btn btn-primary" data-i18n="hero.ctaDemo">Try Interactive Demo</a>
+            <a href="https://github.com/lliang/agent-db-tool/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="hero.ctaDownload">Download v2.1.0</a>
+          </div>
+          <div class="cmd-bar">
+            <code id="heroInstallCmd">go install github.com/lliang/agent-db-tool/cmd/agent-db@latest</code>
+            <button type="button" class="btn btn-sm copy-btn" data-copy-target="heroInstallCmd" data-i18n="btn.copy">Copy</button>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Live Interception Preview">
+          <div class="terminal-head">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>agent-db-tool · prod-guard</span>
+          </div>
+          <div class="terminal-body">
+            <div class="t-cmd"><span class="t-prompt">$</span>agent-db query --server shop-prod --database app --file delete.sql</div>
+            <div class="t-block">
+              <div class="t-block-title">✖ BLOCKED [POLICY_REJECTED]</div>
+              <div data-i18n="hero.termMsg">Layer 1 Lexical Guard + Layer 2 Read-Only Transaction Cage rejected write on production server.</div>
+            </div>
+            <div class="t-meta">
+              <span class="tag tag-emerald">CAGE: READ ONLY</span>
+              <span class="tag tag-amber">KEYRING: ISOLATED</span>
+              <span class="tag">AUDIT #4821 · SHA-256</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="feat.eyebrow">Core Capabilities</div>
+          <h2 data-i18n="feat.title">Engineered for Agent Autonomy Without Losing Control</h2>
+          <p data-i18n="feat.sub">Every query, write, tuning check, and exported report passes through deterministic guardrails and an auditable local ledger.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-7">
+            <div>
+              <h3 data-i18n="feat.c1.title">Two-Phase Controlled Writes (Dev/Test Only)</h3>
+              <p data-i18n="feat.c1.desc">Production is read-only by default. Authorized dev/test writes freeze SQL + EXPLAIN plans into an operationId before a human-gated commit.</p>
+            </div>
+            <div class="flow-pills">
+              <span class="tag tag-emerald">1. PREVIEW</span>
+              <span class="flow-arrow">→</span>
+              <span class="tag">PLANNED (FROZEN)</span>
+              <span class="flow-arrow">→</span>
+              <span class="tag tag-amber">HUMAN APPROVAL</span>
+              <span class="flow-arrow">→</span>
+              <span class="tag tag-emerald">COMMITTED</span>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <h3 data-i18n="feat.c2.title">Deterministic SQL Tuning (db_analyze_sql)</h3>
+              <p data-i18n="feat.c2.desc">Combines live EXPLAIN + table/index stats with static rules—plus an offline static_only mode with zero DB connection.</p>
+            </div>
+            <div class="mini-box">
+              <div><span class="tag tag-red">type=ALL</span> <span class="tag tag-amber">FUNC_ON_FILTER_COL</span></div>
+              <div style="margin-top:8px;color:#6ee7b7;">+ INDEX idx_orders_created (created_at, status)</div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <h3 data-i18n="feat.c3.title">MCP Native (11 Full / 5 --lite)</h3>
+              <p data-i18n="feat.c3.desc">Drop-in stdio MCP server for Claude, Cursor, Antigravity, and Codex with a strict stateless --lite read-only profile.</p>
+            </div>
+            <div class="tool-chips">
+              <span class="tag tag-emerald">db_query</span>
+              <span class="tag tag-emerald">db_analyze_sql</span>
+              <span class="tag">db_inspect_table</span>
+              <span class="tag">db_preview_write</span>
+              <span class="tag">db_render_report</span>
+            </div>
+          </article>
+
+          <article class="bento-card span-7">
+            <div>
+              <h3 data-i18n="feat.c4.title">OS Keyring Isolation &amp; Hash-Chained Audit</h3>
+              <p data-i18n="feat.c4.desc">Credentials live exclusively in the OS keyring, never in plaintext configs or LLM context. Every state change is sealed in SQLite.</p>
+            </div>
+            <div class="mini-box">
+              <div>$ agent-db audit verify</div>
+              <div style="color:#6ee7b7;margin-top:4px;">✔ CHAIN_VALID · 142 entries · 0 tampered · secrets redacted</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Playground -->
+    <section id="playground">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="play.eyebrow">Interactive Playground</div>
+          <h2 data-i18n="play.title">Test Guardrails, SQL Tuning &amp; Approval Gates Live</h2>
+          <p data-i18n="play.sub">Click through four real workflows modeled directly on agent-db-tool's CLI &amp; MCP contracts.</p>
+        </div>
+
+        <div class="panel">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-play-tab="block" data-i18n="play.tab1">1. Prod Write Block</button>
+            <button type="button" class="tab-btn" data-play-tab="analyze" data-i18n="play.tab2">2. SQL Tuning (db_analyze_sql)</button>
+            <button type="button" class="tab-btn" data-play-tab="write" data-i18n="play.tab3">3. Two-Phase Human Gate</button>
+            <button type="button" class="tab-btn" data-play-tab="redact" data-i18n="play.tab4">4. PII Redaction</button>
+          </div>
+
+          <div class="play-body">
+            <div class="play-controls">
+              <div>
+                <h3 id="playTitle" style="margin:0 0 8px;font-size:18px;"></h3>
+                <p id="playDesc" style="margin:0;color:var(--text-muted);font-size:14px;"></p>
+              </div>
+              <pre id="playInput" class="code-pane"></pre>
+              <div id="playActions" class="play-actions"></div>
+              <div class="state-strip">
+                <span class="mono" style="color:var(--text-dim);" data-i18n="play.statusLabel">Status</span>
+                <span id="playBadge" class="tag tag-emerald">READY</span>
+              </div>
+            </div>
+            <div>
+              <pre id="playOutput" class="code-pane" style="min-height:290px;"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Offline Report Demo -->
+    <section id="report-demo">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="rep.eyebrow">Real Engine Output</div>
+          <h2 data-i18n="rep.title">Offline Redacted HTML Report</h2>
+          <p data-i18n="rep.sub">Generated directly by <code class="mono">agent-db report --stateless --redact</code>. Zero external links, interactive sorting &amp; filtering, and automatic PII masking.</p>
+        </div>
+
+        <div class="report-shell">
+          <div class="report-toolbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="tag tag-emerald">INTERNAL/VIZ ENGINE</span>
+              <span class="mono" style="color:var(--text-muted);font-size:12px;" data-i18n="rep.masked">Masked: customers.email · customers.phone · customers.ip_addr</span>
+            </div>
+            <a href="./demo/sample-report.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm" data-i18n="rep.fullscreen">Open Fullscreen ↗</a>
+          </div>
+          <iframe class="report-frame" src="./demo/sample-report.html" title="agent-db-tool Redacted Offline HTML Report Demo" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bespoke Obsidian SVG Architecture -->
+    <section id="architecture">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="arch.eyebrow">Defense-in-Depth Architecture</div>
+          <h2 data-i18n="arch.title">Layered Control Plane &amp; Zero-Trust Boundaries</h2>
+          <p data-i18n="arch.sub">All CLI, MCP, and Admin UI requests funnel through a single Engine Executor before touching any database socket.</p>
+        </div>
+
+        <div class="arch-card">
+          <svg class="arch-svg" viewBox="0 0 1080 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="agent-db-tool Architecture Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+              <marker id="arrow-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a" />
+              </marker>
+            </defs>
+
+            <!-- Subtle Grid -->
+            <rect width="1080" height="390" rx="10" fill="#0c0e14" />
+            <path d="M0 95 H1080 M0 195 H1080 M0 295 H1080 M270 0 V390 M540 0 V390 M810 0 V390" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+
+            <!-- Column 1: Clients -->
+            <rect x="28" y="42" width="200" height="82" rx="10" fill="#131620" stroke="rgba(255,255,255,0.12)" />
+            <text x="48" y="74" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">AI Agents (MCP)</text>
+            <text x="48" y="96" fill="#a1a1aa" font-family="sans-serif" font-size="12">Claude · Cursor · Codex</text>
+            <text x="48" y="113" fill="#10b981" font-family="monospace" font-size="11">11 Full / 5 --lite tools</text>
+
+            <rect x="28" y="156" width="200" height="82" rx="10" fill="#131620" stroke="rgba(255,255,255,0.12)" />
+            <text x="48" y="188" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">CLI &amp; Admin UI</text>
+            <text x="48" y="210" fill="#a1a1aa" font-family="sans-serif" font-size="12">agent-db · 127.0.0.1 UI</text>
+            <text x="48" y="227" fill="#38bdf8" font-family="monospace" font-size="11">Human Approval Gate</text>
+
+            <!-- Column 2: Layer 1 Guard & Executor -->
+            <rect x="292" y="68" width="220" height="142" rx="10" fill="#131620" stroke="rgba(16,185,129,0.45)" />
+            <text x="312" y="98" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">LAYER 1 · CONTROL PLANE</text>
+            <text x="312" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">Engine + SQL Guard</text>
+            <text x="312" y="146" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Lexical DDL/Multi-Stmt Block</text>
+            <text x="312" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5">• EXPLAIN Budget &amp; SQL Analyze</text>
+            <text x="312" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Two-Phase Write Freeze</text>
+
+            <!-- Column 3: Layer 2 DB Cage -->
+            <rect x="576" y="68" width="220" height="142" rx="10" fill="#131620" stroke="rgba(245,158,11,0.45)" />
+            <text x="596" y="98" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">LAYER 2 · HARD BACKSTOP</text>
+            <text x="596" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">DB Transaction Cage</text>
+            <text x="596" y="146" fill="#a1a1aa" font-family="monospace" font-size="11.5">• SET TRANSACTION READ ONLY</text>
+            <text x="596" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Least-Privilege Grants Check</text>
+            <text x="596" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Egress NIC / IP Pinning</text>
+
+            <!-- Column 4: Target DB -->
+            <rect x="860" y="96" width="190" height="86" rx="10" fill="#131620" stroke="rgba(255,255,255,0.16)" />
+            <text x="880" y="128" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">MySQL / MariaDB</text>
+            <text x="880" y="150" fill="#a1a1aa" font-family="monospace" font-size="11.5">Primary &amp; Read Replicas</text>
+            <text x="880" y="168" fill="#10b981" font-family="monospace" font-size="11">TLS Verify / Read-Only</text>
+
+            <!-- Bottom Row: Side Security Planes -->
+            <rect x="292" y="264" width="220" height="86" rx="10" fill="#11131a" stroke="rgba(255,255,255,0.12)" />
+            <text x="312" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">SQLite Audit Ledger</text>
+            <text x="312" y="315" fill="#a1a1aa" font-family="sans-serif" font-size="12">SHA-256 Hash-Chained Log</text>
+            <text x="312" y="334" fill="#6ee7b7" font-family="monospace" font-size="11">withAuditedTx Funnel</text>
+
+            <rect x="576" y="264" width="220" height="86" rx="10" fill="#11131a" stroke="rgba(255,255,255,0.12)" />
+            <text x="596" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">OS Keyring &amp; Viz</text>
+            <text x="596" y="315" fill="#a1a1aa" font-family="sans-serif" font-size="12">WinCred / Keychain / Secret</text>
+            <text x="596" y="334" fill="#fcd34d" font-family="monospace" font-size="11">Redacted Offline Reports</text>
+
+            <!-- Arrows -->
+            <path d="M228 84 L290 124" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow)" />
+            <path d="M228 197 L290 156" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow)" />
+            <path d="M512 139 L574 139" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow)" />
+            <path d="M796 139 L858 139" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow)" />
+            <path d="M402 210 L402 262" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dim)" />
+            <path d="M686 210 L686 262" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dim)" />
+          </svg>
+
+          <div class="doc-links">
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0001-control-plane-convergence.md" target="_blank" rel="noopener noreferrer">ADR-0001 Control Plane ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0002-threat-model-and-audit-policy.md" target="_blank" rel="noopener noreferrer">ADR-0002 Threat Model ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0003-store-tx-funnel-and-split.md" target="_blank" rel="noopener noreferrer">ADR-0003 Audit Funnel ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/spec/sql-tuning-analyze.md" target="_blank" rel="noopener noreferrer">SQL Tuning Spec ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/guide/README.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.guide">Illustrated Guide (ZH) ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MCP & Install -->
+    <section id="mcp">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="mcp.eyebrow">MCP &amp; Quick Install</div>
+          <h2 data-i18n="mcp.title">Connect Your AI Client in 30 Seconds</h2>
+          <p data-i18n="mcp.sub">Works over stdio with Claude Desktop, Cursor, Antigravity, and Codex. Choose Full (11 tools) or stateless --lite (5 read-only tools).</p>
+        </div>
+
+        <div class="split-2">
+          <div class="panel">
+            <div class="tab-bar" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="tab-btn active" data-mcp-mode="full">Full (11 Tools)</button>
+                <button type="button" class="tab-btn" data-mcp-mode="lite">--lite (5 Read-Only)</button>
+              </div>
+              <button type="button" class="btn btn-sm copy-btn" data-copy-target="mcpJsonCode" data-i18n="btn.copy">Copy</button>
+            </div>
+            <div style="padding:18px;">
+              <pre id="mcpJsonCode" class="code-pane">{
+  "mcpServers": {
+    "agent-db": {
+      "command": "agent-db",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+            </div>
+          </div>
+
+          <div class="panel" id="install">
+            <div class="tab-bar" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="tab-btn active" data-install-tab="go">go install</button>
+                <button type="button" class="tab-btn" data-install-tab="unix">Linux / macOS</button>
+                <button type="button" class="tab-btn" data-install-tab="win">Windows (pwsh)</button>
+              </div>
+              <button type="button" class="btn btn-sm copy-btn" data-copy-target="installCode" data-i18n="btn.copy">Copy</button>
+            </div>
+            <div style="padding:18px;">
+              <pre id="installCode" class="code-pane">go install github.com/lliang/agent-db-tool/cmd/agent-db@latest</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <div class="table-wrap">
+            <table class="mcp-table">
+              <thead>
+                <tr>
+                  <th data-i18n="mcp.thTool">Tool</th>
+                  <th data-i18n="mcp.thMode">Mode</th>
+                  <th data-i18n="mcp.thDesc">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">db_list_servers</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.list">List configured MySQL/MariaDB servers (redacted, no passwords)</td></tr>
+                <tr><td class="mono">db_discover</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.discover">Probe engine version, validate least-privilege grants, refresh catalog</td></tr>
+                <tr><td class="mono">db_inspect_table</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.inspect">Layered schema inspection (tables / columns / full with indexes &amp; FKs)</td></tr>
+                <tr><td class="mono">db_query</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.query">Execute read-only SQL inside transaction cage &amp; EXPLAIN budget</td></tr>
+                <tr><td class="mono">db_analyze_sql</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.analyze">Deterministic SQL tuning &amp; static lint (online EXPLAIN or offline static_only)</td></tr>
+                <tr><td class="mono">db_preview_write</td><td><span class="tag">Full Only</span></td><td data-i18n="t.preview">Step 1 of controlled write: freeze SQL + EXPLAIN into operationId</td></tr>
+                <tr><td class="mono">db_commit_write</td><td><span class="tag">Full Only</span></td><td data-i18n="t.commit">Step 2 of controlled write: commit frozen operationId (human gate aware)</td></tr>
+                <tr><td class="mono">db_operation_status</td><td><span class="tag">Full Only</span></td><td data-i18n="t.status">Query authoritative operation state and receipt</td></tr>
+                <tr><td class="mono">db_operation_page</td><td><span class="tag">Full Only</span></td><td data-i18n="t.page">Paginate stored query result sets</td></tr>
+                <tr><td class="mono">db_operation_cancel</td><td><span class="tag">Full Only</span></td><td data-i18n="t.cancel">Cancel in-flight query/write (context cancel or KILL QUERY)</td></tr>
+                <tr><td class="mono">db_render_report</td><td><span class="tag">Full Only</span></td><td data-i18n="t.report">Render query operationIds or inline datasets into redacted offline HTML</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>agent-db-tool · Apache License 2.0 · Copyright 2026 lliang</div>
+      <div class="footer-links">
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
+        <a href="https://github.com/lliang/agent-db-tool/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
