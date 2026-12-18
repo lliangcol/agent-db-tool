@@ -558,6 +558,22 @@ footer {
 
 .hidden { display: none !important; }
 
+/* Video Walkthrough */
+.video-shell {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  padding: 10px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(16, 185, 129, 0.08);
+}
+.video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius) - 4px);
+  background: #070b14;
+}
+
 @media (max-width: 920px) {
   .hero-grid, .play-body, .split-2 { grid-template-columns: minmax(0, 1fr); }
   .span-7, .span-5, .bento-card { grid-column: span 12; }

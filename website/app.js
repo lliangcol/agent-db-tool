@@ -2,6 +2,7 @@
   const i18n = {
     en: {
       'page.title': 'agent-db-tool — Safe, Auditable MySQL & MariaDB Access for AI Agents',
+      'nav.video': 'Video',
       'nav.features': 'Features',
       'nav.demo': 'Live Demo',
       'nav.report': 'Report',
@@ -13,9 +14,13 @@
       'hero.badge': 'Zero-CGO · Apache-2.0 · v2.1.0',
       'hero.title': 'Safe, Auditable MySQL & MariaDB Access for AI Agents.',
       'hero.sub': 'A single-binary security gateway exposing CLI, MCP (11 tools / 5 --lite), and a local Admin UI—with defense-in-depth read-only cages, human-gated writes, deterministic SQL tuning, and tamper-evident SQLite audits.',
+      'hero.ctaVideo': 'Watch 60s Demo',
       'hero.ctaDemo': 'Try Interactive Demo',
       'hero.ctaDownload': 'Download v2.1.0',
       'hero.termMsg': 'Layer 1 Lexical Guard + Layer 2 Read-Only Transaction Cage rejected write on production server.',
+      'vid.eyebrow': '60s Product Walkthrough',
+      'vid.title': 'See Every Guardrail, SQL Tuning & Approval Gate in Action',
+      'vid.sub': 'Recorded from isolated real MariaDB & Admin UI runs at 60fps. Switch site language in the top right to play the English or Chinese narrated edition.',
       'feat.eyebrow': 'Core Capabilities',
       'feat.title': 'Engineered for Agent Autonomy Without Losing Control',
       'feat.sub': 'Every query, write, tuning check, and exported report passes through deterministic guardrails and an auditable local ledger.',
@@ -96,6 +101,7 @@
     },
     zh: {
       'page.title': 'agent-db-tool — 面向 AI Agent 的安全、可审计 MySQL / MariaDB 访问网关',
+      'nav.video': '视频演示',
       'nav.features': '核心特性',
       'nav.demo': '交互演练',
       'nav.report': '离线报告',
@@ -107,9 +113,13 @@
       'hero.badge': '零 CGO 单二进制 · Apache-2.0 · v2.1.0',
       'hero.title': '面向 AI Agent 的安全、可审计 MySQL / MariaDB 访问网关。',
       'hero.sub': '单二进制零依赖，统一暴露 CLI、MCP（11 完整 / 5 --lite）与本地 Web 管理台——内置双层只读铁笼、人工签批写入门禁、确定性 SQL 调优诊断与防篡改 SQLite 审计链。',
+      'hero.ctaVideo': '观看 60s 演示',
       'hero.ctaDemo': '立即体验交互演示',
       'hero.ctaDownload': '下载 v2.1.0',
       'hero.termMsg': '第一层 SQL 词法护栏 + 第二层数据库只读事务铁笼已拦截生产库写入操作。',
+      'vid.eyebrow': '60 秒全功能演示',
+      'vid.title': '一分钟看懂双层铁笼、SQL 调优与人工签批全流程',
+      'vid.sub': '基于隔离真实 MariaDB 与本地管理台 60fps 实景录制，切换右上角语言即可播放对应中文或英文配音版本。',
       'feat.eyebrow': '核心能力',
       'feat.title': '赋予 AI Agent 数据自主权，同时守住安全边界',
       'feat.sub': '每一次查询、写入、调优诊断与报告导出，均经过确定性护栏校验并写入可验证本地账本。',
@@ -216,6 +226,11 @@
   const playBadge = document.getElementById('playBadge');
   const playOutput = document.getElementById('playOutput');
 
+  const PROMO_VIDEO_URLS = {
+    en: 'https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082',
+    zh: 'https://github.com/user-attachments/assets/5f9af4b3-6b69-442c-9eac-c0772cb024b8',
+  };
+
   function applyI18n() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.title = i18n[lang]['page.title'];
@@ -224,6 +239,14 @@
       const key = el.getAttribute('data-i18n');
       if (i18n[lang][key]) el.textContent = i18n[lang][key];
     });
+    const promoVideo = document.getElementById('promoVideo');
+    if (promoVideo) {
+      const nextSrc = PROMO_VIDEO_URLS[lang] || PROMO_VIDEO_URLS.en;
+      if (promoVideo.getAttribute('src') !== nextSrc) {
+        promoVideo.setAttribute('src', nextSrc);
+        promoVideo.load();
+      }
+    }
     renderPlayground();
   }
 

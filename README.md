@@ -12,6 +12,12 @@ It enforces defense-in-depth read-only isolation, two-phase controlled writes wi
 
 ---
 
+## 60s Product Walkthrough
+
+https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082
+
+---
+
 ## Key Features
 
 - **Zero-CGO Single Binary**: Cross-platform static binary (`CGO_ENABLED=0`) for Linux, macOS, and Windows with an embedded pure-Go SQLite ledger (`modernc.org/sqlite`) and embedded Admin UI assets.

@@ -12,6 +12,12 @@
 
 ---
 
+## 60 秒全功能演示
+
+https://github.com/user-attachments/assets/5f9af4b3-6b69-442c-9eac-c0772cb024b8
+
+---
+
 ## 核心特性
 
 - **零 CGO 单二进制**：基于 `CGO_ENABLED=0` 构建跨平台静态二进制（Linux / macOS / Windows），内置纯 Go SQLite 账本（`modernc.org/sqlite`）与嵌入式 Web 管理台静态资源。

@@ -25,6 +25,7 @@
         <span>agent-db-tool</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#video-demo" data-i18n="nav.video">Video</a>
         <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#playground" data-i18n="nav.demo">Live Demo</a>
         <a href="#report-demo" data-i18n="nav.report">Report</a>
@@ -39,6 +40,7 @@
       </div>
     </div>
     <nav id="mobileNav" class="mobile-nav hidden" aria-label="Mobile">
+      <a href="#video-demo" data-i18n="nav.video">Video</a>
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#playground" data-i18n="nav.demo">Live Demo</a>
       <a href="#report-demo" data-i18n="nav.report">Report</a>
@@ -63,7 +65,8 @@
             A single-binary security gateway exposing CLI, MCP (11 tools / 5 --lite), and a local Admin UI—with defense-in-depth read-only cages, human-gated writes, deterministic SQL tuning, and tamper-evident SQLite audits.
           </p>
           <div class="hero-ctas">
-            <a href="#playground" class="btn btn-primary" data-i18n="hero.ctaDemo">Try Interactive Demo</a>
+            <a href="#video-demo" class="btn btn-primary" data-i18n="hero.ctaVideo">Watch 60s Demo</a>
+            <a href="#playground" class="btn" data-i18n="hero.ctaDemo">Try Interactive Demo</a>
             <a href="https://github.com/lliang/agent-db-tool/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="hero.ctaDownload">Download v2.1.0</a>
           </div>
           <div class="cmd-bar">
@@ -89,6 +92,20 @@
               <span class="tag">AUDIT #4821 · SHA-256</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Walkthrough -->
+    <section id="video-demo">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow" data-i18n="vid.eyebrow">60s Product Walkthrough</div>
+          <h2 data-i18n="vid.title">See Every Guardrail, SQL Tuning &amp; Approval Gate in Action</h2>
+          <p data-i18n="vid.sub">Recorded from isolated real MariaDB &amp; Admin UI runs at 60fps. Switch site language in the top right to play the English or Chinese narrated edition.</p>
+        </div>
+        <div class="video-shell">
+          <video id="promoVideo" class="video-player" controls playsinline preload="metadata" poster="./assets/video-poster.png" src="https://github.com/user-attachments/assets/b60b1460-5db4-4012-a510-0f09a9efe082"></video>
         </div>
       </div>
     </section>
