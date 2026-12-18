@@ -1,6 +1,7 @@
 (() => {
   const i18n = {
     en: {
+      'page.title': 'agent-db-tool — Safe, Auditable MySQL & MariaDB Access for AI Agents',
       'nav.features': 'Features',
       'nav.demo': 'Live Demo',
       'nav.report': 'Report',
@@ -42,13 +43,45 @@
       'arch.eyebrow': 'Defense-in-Depth Architecture',
       'arch.title': 'Layered Control Plane & Zero-Trust Boundaries',
       'arch.sub': 'All CLI, MCP, and Admin UI requests funnel through a single Engine Executor before touching any database socket.',
+      'arch.adr1': 'ADR-0001 Control Plane ↗',
+      'arch.adr2': 'ADR-0002 Threat Model ↗',
+      'arch.adr3': 'ADR-0003 Audit Funnel ↗',
+      'arch.spec': 'SQL Tuning Spec ↗',
       'arch.guide': 'Illustrated Guide (ZH) ↗',
+      'svg.c1': 'AI Agents (MCP)',
+      'svg.c1s': '11 Full / 5 --lite tools',
+      'svg.c2': 'CLI & Admin UI',
+      'svg.c2s': 'Human Approval Gate',
+      'svg.l1e': 'LAYER 1 · CONTROL PLANE',
+      'svg.l1t': 'Engine + SQL Guard',
+      'svg.l1b1': '• Lexical DDL/Multi-Stmt Block',
+      'svg.l1b2': '• EXPLAIN Budget & SQL Analyze',
+      'svg.l1b3': '• Two-Phase Write Freeze',
+      'svg.l2e': 'LAYER 2 · HARD BACKSTOP',
+      'svg.l2t': 'DB Transaction Cage',
+      'svg.l2b2': '• Least-Privilege Grants Check',
+      'svg.l2b3': '• Egress NIC / IP Pinning',
+      'svg.db1': 'Primary & Read Replicas',
+      'svg.db2': 'TLS Verify / Read-Only',
+      'svg.au1': 'SQLite Audit Ledger',
+      'svg.au2': 'SHA-256 Hash-Chained Log',
+      'svg.au3': 'withAuditedTx Funnel',
+      'svg.kr1': 'OS Keyring & Viz',
+      'svg.kr3': 'Redacted Offline Reports',
       'mcp.eyebrow': 'MCP & Quick Install',
       'mcp.title': 'Connect Your AI Client in 30 Seconds',
       'mcp.sub': 'Works over stdio with Claude Desktop, Cursor, Antigravity, and Codex. Choose Full (11 tools) or stateless --lite (5 read-only tools).',
+      'mcp.fullTab': 'Full (11 Tools)',
+      'mcp.liteTab': '--lite (5 Read-Only)',
       'mcp.thTool': 'Tool',
       'mcp.thMode': 'Mode',
       'mcp.thDesc': 'Purpose',
+      'mode.both': 'Lite & Full',
+      'mode.full': 'Full Only',
+      'foot.license': 'License',
+      'foot.security': 'Security',
+      'foot.contrib': 'Contributing',
+      'foot.releases': 'Releases',
       't.list': 'List configured MySQL/MariaDB servers (redacted, no passwords)',
       't.discover': 'Probe engine version, validate least-privilege grants, refresh catalog',
       't.inspect': 'Layered schema inspection (tables / columns / full with indexes & FKs)',
@@ -62,6 +95,7 @@
       't.report': 'Render query operationIds or inline datasets into redacted offline HTML',
     },
     zh: {
+      'page.title': 'agent-db-tool — 面向 AI Agent 的安全、可审计 MySQL / MariaDB 访问网关',
       'nav.features': '核心特性',
       'nav.demo': '交互演练',
       'nav.report': '离线报告',
@@ -103,13 +137,45 @@
       'arch.eyebrow': '纵深防御架构',
       'arch.title': '控制面收敛与零信任安全边界',
       'arch.sub': '所有 CLI、MCP 与 Admin UI 请求均须经过唯一 Engine Executor 漏斗校验后方能触达数据库套接字。',
+      'arch.adr1': 'ADR-0001 控制面收敛 ↗',
+      'arch.adr2': 'ADR-0002 威胁模型 ↗',
+      'arch.adr3': 'ADR-0003 审计漏斗 ↗',
+      'arch.spec': 'SQL 调优设计规格 ↗',
       'arch.guide': '图解说明手册 ↗',
+      'svg.c1': 'AI Agent (MCP)',
+      'svg.c1s': '11 完整 / 5 --lite 工具',
+      'svg.c2': 'CLI & 本地管理台',
+      'svg.c2s': '人工签批门禁',
+      'svg.l1e': '第一层 · 控制面入口',
+      'svg.l1t': '执行引擎 + SQL 护栏',
+      'svg.l1b1': '• DDL 与多语句词法拦截',
+      'svg.l1b2': '• EXPLAIN 预算 & SQL 调优',
+      'svg.l1b3': '• 两阶段受控写入冻结',
+      'svg.l2e': '第二层 · 数据库硬兜底',
+      'svg.l2t': '数据库只读事务铁笼',
+      'svg.l2b2': '• 最小权限账号校验',
+      'svg.l2b3': '• 出口网卡 / 源 IP 绑定',
+      'svg.db1': '主库 & 只读从库池',
+      'svg.db2': 'TLS 校验 / 只读会话',
+      'svg.au1': 'SQLite 审计账本',
+      'svg.au2': 'SHA-256 防篡改哈希链',
+      'svg.au3': 'withAuditedTx 单一漏斗',
+      'svg.kr1': '系统凭据库 & 报告引擎',
+      'svg.kr3': '零外链脱敏离线报告',
       'mcp.eyebrow': 'MCP 接入与安装',
       'mcp.title': '30 秒接入你的 AI 客户端',
       'mcp.sub': '基于标准 stdio 传输，兼容 Claude Desktop、Cursor、Antigravity 与 Codex；可选完整 11 工具或无状态 --lite 5 工具。',
+      'mcp.fullTab': '完整模式 (11 工具)',
+      'mcp.liteTab': '--lite (5 只读)',
       'mcp.thTool': '工具名',
       'mcp.thMode': '模式',
       'mcp.thDesc': '功能说明',
+      'mode.both': 'Lite & 完整',
+      'mode.full': '仅完整模式',
+      'foot.license': '开源协议',
+      'foot.security': '安全策略',
+      'foot.contrib': '贡献指南',
+      'foot.releases': '版本下载',
       't.list': '列出已导入的 MySQL/MariaDB 服务器（脱敏，不含密码）',
       't.discover': '探测引擎版本、校验最小权限并刷新可见库目录',
       't.inspect': '分层检索表结构（tables / columns / full 含复合索引与外键）',
@@ -152,12 +218,29 @@
 
   function applyI18n() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = i18n[lang]['page.title'];
     langBtn.textContent = lang === 'zh' ? 'EN' : '中文';
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (i18n[lang][key]) el.textContent = i18n[lang][key];
     });
     renderPlayground();
+  }
+
+  function adaptRepoLinks() {
+    const m = /^([a-z0-9-]+)\.github\.io$/i.exec(window.location.hostname || '');
+    const owner = m ? m[1] : 'lliang';
+    if (owner !== 'lliang') {
+      const prefix = 'https://github.com/lliang/agent-db-tool';
+      const targetPrefix = 'https://github.com/' + owner + '/agent-db-tool';
+      document.querySelectorAll('a[href^="https://github.com/lliang/agent-db-tool"]').forEach((a) => {
+        a.href = targetPrefix + a.getAttribute('href').slice(prefix.length);
+      });
+      const footerCopy = document.getElementById('footerCopy');
+      if (footerCopy) {
+        footerCopy.textContent = 'agent-db-tool · Apache License 2.0 · Copyright 2026 ' + owner;
+      }
+    }
   }
 
   function setBadge(text, kind) {
@@ -239,7 +322,7 @@
         if (writeStage === 'idle') {
           setBadge('IDLE', 'emerald');
           playOutput.textContent = zh ? '// 第 1 步：点击 Preview 冻结写入计划' : '// Step 1: Click Preview to freeze SQL & EXPLAIN plan';
-          playActions.appendChild(makeBtn('1. Preview (db_preview_write)', 'btn-primary', () => {
+          playActions.appendChild(makeBtn(zh ? '1. 预览冻结 (db_preview_write)' : '1. Preview (db_preview_write)', 'btn-primary', () => {
             writeStage = 'planned';
             renderWriteState();
           }));
@@ -252,7 +335,7 @@
             explainEstimatedRows: 1,
             nextAction: 'db_commit_write',
           }, null, 2);
-          playActions.appendChild(makeBtn('2. Agent Commit', 'btn-amber', () => {
+          playActions.appendChild(makeBtn(zh ? '2. Agent 提交 (db_commit_write)' : '2. Agent Commit', 'btn-amber', () => {
             writeStage = 'approval';
             renderWriteState();
           }));
@@ -321,13 +404,32 @@
 
   document.querySelectorAll('[data-play-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-play-tab]').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('[data-play-tab]').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
       activeTab = btn.getAttribute('data-play-tab');
       if (activeTab === 'write') writeStage = 'idle';
       renderPlayground();
     });
   });
+
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('hidden');
+      menuToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+    mobileNav.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => {
+        mobileNav.classList.add('hidden');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
 
   langBtn.addEventListener('click', () => {
     lang = lang === 'en' ? 'zh' : 'en';
@@ -409,5 +511,6 @@
     });
   });
 
+  adaptRepoLinks();
   applyI18n();
 })();

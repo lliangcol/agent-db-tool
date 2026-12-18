@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents</title>
   <meta name="description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, deterministic SQL tuning analyzer, and offline redacted HTML report engine for AI Agents.">
+  <meta name="theme-color" content="#090a0f">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents">
+  <meta property="og:description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, deterministic SQL tuning analyzer, and offline redacted HTML report engine for AI Agents.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="agent-db-tool — Safe, Auditable MySQL &amp; MariaDB Access for AI Agents">
+  <meta name="twitter:description" content="Zero-CGO single-binary MySQL &amp; MariaDB security gateway, MCP server, and deterministic SQL tuning analyzer.">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -13,7 +21,7 @@
   <header class="navbar">
     <div class="container nav-inner">
       <a class="brand" href="#">
-        <span class="brand-mark">&gt;_</span>
+        <img class="brand-icon" src="./favicon.svg" alt="" width="28" height="28">
         <span>agent-db-tool</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -27,7 +35,17 @@
       <div class="nav-actions">
         <button type="button" id="langToggle" class="btn btn-sm" aria-label="Switch language">中文</button>
         <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button type="button" id="menuToggle" class="btn btn-sm menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu">☰</button>
       </div>
+    </div>
+    <nav id="mobileNav" class="mobile-nav hidden" aria-label="Mobile">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#playground" data-i18n="nav.demo">Live Demo</a>
+      <a href="#report-demo" data-i18n="nav.report">Report</a>
+      <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+      <a href="#mcp" data-i18n="nav.mcp">MCP</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+    </nav>
     </div>
   </header>
 
@@ -151,10 +169,10 @@
 
         <div class="panel">
           <div class="tab-bar" role="tablist">
-            <button type="button" class="tab-btn active" data-play-tab="block" data-i18n="play.tab1">1. Prod Write Block</button>
-            <button type="button" class="tab-btn" data-play-tab="analyze" data-i18n="play.tab2">2. SQL Tuning (db_analyze_sql)</button>
-            <button type="button" class="tab-btn" data-play-tab="write" data-i18n="play.tab3">3. Two-Phase Human Gate</button>
-            <button type="button" class="tab-btn" data-play-tab="redact" data-i18n="play.tab4">4. PII Redaction</button>
+            <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-play-tab="block" data-i18n="play.tab1">1. Prod Write Block</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-play-tab="analyze" data-i18n="play.tab2">2. SQL Tuning (db_analyze_sql)</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-play-tab="write" data-i18n="play.tab3">3. Two-Phase Human Gate</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn" data-play-tab="redact" data-i18n="play.tab4">4. PII Redaction</button>
           </div>
 
           <div class="play-body">
@@ -195,7 +213,7 @@
             </div>
             <a href="./demo/sample-report.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm" data-i18n="rep.fullscreen">Open Fullscreen ↗</a>
           </div>
-          <iframe class="report-frame" src="./demo/sample-report.html" title="agent-db-tool Redacted Offline HTML Report Demo" loading="lazy"></iframe>
+          <iframe class="report-frame" src="./demo/sample-report.html" sandbox="allow-scripts allow-downloads" title="agent-db-tool Redacted Offline HTML Report Demo" loading="lazy"></iframe>
         </div>
       </div>
     </section>
@@ -210,6 +228,7 @@
         </div>
 
         <div class="arch-card">
+          <div class="arch-scroll">
           <svg class="arch-svg" viewBox="0 0 1080 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="agent-db-tool Architecture Diagram">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -226,47 +245,47 @@
 
             <!-- Column 1: Clients -->
             <rect x="28" y="42" width="200" height="82" rx="10" fill="#131620" stroke="rgba(255,255,255,0.12)" />
-            <text x="48" y="74" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">AI Agents (MCP)</text>
+            <text x="48" y="74" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700" data-i18n="svg.c1">AI Agents (MCP)</text>
             <text x="48" y="96" fill="#a1a1aa" font-family="sans-serif" font-size="12">Claude · Cursor · Codex</text>
-            <text x="48" y="113" fill="#10b981" font-family="monospace" font-size="11">11 Full / 5 --lite tools</text>
+            <text x="48" y="113" fill="#10b981" font-family="monospace" font-size="11" data-i18n="svg.c1s">11 Full / 5 --lite tools</text>
 
             <rect x="28" y="156" width="200" height="82" rx="10" fill="#131620" stroke="rgba(255,255,255,0.12)" />
-            <text x="48" y="188" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">CLI &amp; Admin UI</text>
+            <text x="48" y="188" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700" data-i18n="svg.c2">CLI &amp; Admin UI</text>
             <text x="48" y="210" fill="#a1a1aa" font-family="sans-serif" font-size="12">agent-db · 127.0.0.1 UI</text>
-            <text x="48" y="227" fill="#38bdf8" font-family="monospace" font-size="11">Human Approval Gate</text>
+            <text x="48" y="227" fill="#38bdf8" font-family="monospace" font-size="11" data-i18n="svg.c2s">Human Approval Gate</text>
 
             <!-- Column 2: Layer 1 Guard & Executor -->
             <rect x="292" y="68" width="220" height="142" rx="10" fill="#131620" stroke="rgba(16,185,129,0.45)" />
-            <text x="312" y="98" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">LAYER 1 · CONTROL PLANE</text>
-            <text x="312" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">Engine + SQL Guard</text>
-            <text x="312" y="146" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Lexical DDL/Multi-Stmt Block</text>
-            <text x="312" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5">• EXPLAIN Budget &amp; SQL Analyze</text>
-            <text x="312" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Two-Phase Write Freeze</text>
+            <text x="312" y="98" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700" data-i18n="svg.l1e">LAYER 1 · CONTROL PLANE</text>
+            <text x="312" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700" data-i18n="svg.l1t">Engine + SQL Guard</text>
+            <text x="312" y="146" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.l1b1">• Lexical DDL/Multi-Stmt Block</text>
+            <text x="312" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.l1b2">• EXPLAIN Budget &amp; SQL Analyze</text>
+            <text x="312" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.l1b3">• Two-Phase Write Freeze</text>
 
             <!-- Column 3: Layer 2 DB Cage -->
             <rect x="576" y="68" width="220" height="142" rx="10" fill="#131620" stroke="rgba(245,158,11,0.45)" />
-            <text x="596" y="98" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700">LAYER 2 · HARD BACKSTOP</text>
-            <text x="596" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">DB Transaction Cage</text>
+            <text x="596" y="98" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="700" data-i18n="svg.l2e">LAYER 2 · HARD BACKSTOP</text>
+            <text x="596" y="122" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700" data-i18n="svg.l2t">DB Transaction Cage</text>
             <text x="596" y="146" fill="#a1a1aa" font-family="monospace" font-size="11.5">• SET TRANSACTION READ ONLY</text>
-            <text x="596" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Least-Privilege Grants Check</text>
-            <text x="596" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5">• Egress NIC / IP Pinning</text>
+            <text x="596" y="166" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.l2b2">• Least-Privilege Grants Check</text>
+            <text x="596" y="186" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.l2b3">• Egress NIC / IP Pinning</text>
 
             <!-- Column 4: Target DB -->
             <rect x="860" y="96" width="190" height="86" rx="10" fill="#131620" stroke="rgba(255,255,255,0.16)" />
             <text x="880" y="128" fill="#f4f4f5" font-family="sans-serif" font-size="15" font-weight="700">MySQL / MariaDB</text>
-            <text x="880" y="150" fill="#a1a1aa" font-family="monospace" font-size="11.5">Primary &amp; Read Replicas</text>
-            <text x="880" y="168" fill="#10b981" font-family="monospace" font-size="11">TLS Verify / Read-Only</text>
+            <text x="880" y="150" fill="#a1a1aa" font-family="monospace" font-size="11.5" data-i18n="svg.db1">Primary &amp; Read Replicas</text>
+            <text x="880" y="168" fill="#10b981" font-family="monospace" font-size="11" data-i18n="svg.db2">TLS Verify / Read-Only</text>
 
             <!-- Bottom Row: Side Security Planes -->
             <rect x="292" y="264" width="220" height="86" rx="10" fill="#11131a" stroke="rgba(255,255,255,0.12)" />
-            <text x="312" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">SQLite Audit Ledger</text>
-            <text x="312" y="315" fill="#a1a1aa" font-family="sans-serif" font-size="12">SHA-256 Hash-Chained Log</text>
-            <text x="312" y="334" fill="#6ee7b7" font-family="monospace" font-size="11">withAuditedTx Funnel</text>
+            <text x="312" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700" data-i18n="svg.au1">SQLite Audit Ledger</text>
+            <text x="312" y="315" fill="#a1a1aa" font-family="sans-serif" font-size="12" data-i18n="svg.au2">SHA-256 Hash-Chained Log</text>
+            <text x="312" y="334" fill="#6ee7b7" font-family="monospace" font-size="11" data-i18n="svg.au3">withAuditedTx Funnel</text>
 
             <rect x="576" y="264" width="220" height="86" rx="10" fill="#11131a" stroke="rgba(255,255,255,0.12)" />
-            <text x="596" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700">OS Keyring &amp; Viz</text>
+            <text x="596" y="294" fill="#f4f4f5" font-family="monospace" font-size="13" font-weight="700" data-i18n="svg.kr1">OS Keyring &amp; Viz</text>
             <text x="596" y="315" fill="#a1a1aa" font-family="sans-serif" font-size="12">WinCred / Keychain / Secret</text>
-            <text x="596" y="334" fill="#fcd34d" font-family="monospace" font-size="11">Redacted Offline Reports</text>
+            <text x="596" y="334" fill="#fcd34d" font-family="monospace" font-size="11" data-i18n="svg.kr3">Redacted Offline Reports</text>
 
             <!-- Arrows -->
             <path d="M228 84 L290 124" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrow)" />
@@ -276,12 +295,13 @@
             <path d="M402 210 L402 262" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dim)" />
             <path d="M686 210 L686 262" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dim)" />
           </svg>
+          </div>
 
           <div class="doc-links">
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0001-control-plane-convergence.md" target="_blank" rel="noopener noreferrer">ADR-0001 Control Plane ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0002-threat-model-and-audit-policy.md" target="_blank" rel="noopener noreferrer">ADR-0002 Threat Model ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0003-store-tx-funnel-and-split.md" target="_blank" rel="noopener noreferrer">ADR-0003 Audit Funnel ↗</a>
-            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/spec/sql-tuning-analyze.md" target="_blank" rel="noopener noreferrer">SQL Tuning Spec ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0001-control-plane-convergence.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr1">ADR-0001 Control Plane ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0002-threat-model-and-audit-policy.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr2">ADR-0002 Threat Model ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/adr/ADR-0003-store-tx-funnel-and-split.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.adr3">ADR-0003 Audit Funnel ↗</a>
+            <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/spec/sql-tuning-analyze.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.spec">SQL Tuning Spec ↗</a>
             <a class="btn btn-sm" href="https://github.com/lliang/agent-db-tool/blob/main/docs/guide/README.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.guide">Illustrated Guide (ZH) ↗</a>
           </div>
         </div>
@@ -301,8 +321,8 @@
           <div class="panel">
             <div class="tab-bar" style="justify-content:space-between;align-items:center;">
               <div style="display:flex;gap:6px;">
-                <button type="button" class="tab-btn active" data-mcp-mode="full">Full (11 Tools)</button>
-                <button type="button" class="tab-btn" data-mcp-mode="lite">--lite (5 Read-Only)</button>
+                <button type="button" class="tab-btn active" data-mcp-mode="full" data-i18n="mcp.fullTab">Full (11 Tools)</button>
+                <button type="button" class="tab-btn" data-mcp-mode="lite" data-i18n="mcp.liteTab">--lite (5 Read-Only)</button>
               </div>
               <button type="button" class="btn btn-sm copy-btn" data-copy-target="mcpJsonCode" data-i18n="btn.copy">Copy</button>
             </div>
@@ -344,17 +364,17 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="mono">db_list_servers</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.list">List configured MySQL/MariaDB servers (redacted, no passwords)</td></tr>
-                <tr><td class="mono">db_discover</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.discover">Probe engine version, validate least-privilege grants, refresh catalog</td></tr>
-                <tr><td class="mono">db_inspect_table</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.inspect">Layered schema inspection (tables / columns / full with indexes &amp; FKs)</td></tr>
-                <tr><td class="mono">db_query</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.query">Execute read-only SQL inside transaction cage &amp; EXPLAIN budget</td></tr>
-                <tr><td class="mono">db_analyze_sql</td><td><span class="tag tag-emerald">Lite &amp; Full</span></td><td data-i18n="t.analyze">Deterministic SQL tuning &amp; static lint (online EXPLAIN or offline static_only)</td></tr>
-                <tr><td class="mono">db_preview_write</td><td><span class="tag">Full Only</span></td><td data-i18n="t.preview">Step 1 of controlled write: freeze SQL + EXPLAIN into operationId</td></tr>
-                <tr><td class="mono">db_commit_write</td><td><span class="tag">Full Only</span></td><td data-i18n="t.commit">Step 2 of controlled write: commit frozen operationId (human gate aware)</td></tr>
-                <tr><td class="mono">db_operation_status</td><td><span class="tag">Full Only</span></td><td data-i18n="t.status">Query authoritative operation state and receipt</td></tr>
-                <tr><td class="mono">db_operation_page</td><td><span class="tag">Full Only</span></td><td data-i18n="t.page">Paginate stored query result sets</td></tr>
-                <tr><td class="mono">db_operation_cancel</td><td><span class="tag">Full Only</span></td><td data-i18n="t.cancel">Cancel in-flight query/write (context cancel or KILL QUERY)</td></tr>
-                <tr><td class="mono">db_render_report</td><td><span class="tag">Full Only</span></td><td data-i18n="t.report">Render query operationIds or inline datasets into redacted offline HTML</td></tr>
+                <tr><td class="mono">db_list_servers</td><td><span class="tag tag-emerald" data-i18n="mode.both">Lite &amp; Full</span></td><td data-i18n="t.list">List configured MySQL/MariaDB servers (redacted, no passwords)</td></tr>
+                <tr><td class="mono">db_discover</td><td><span class="tag tag-emerald" data-i18n="mode.both">Lite &amp; Full</span></td><td data-i18n="t.discover">Probe engine version, validate least-privilege grants, refresh catalog</td></tr>
+                <tr><td class="mono">db_inspect_table</td><td><span class="tag tag-emerald" data-i18n="mode.both">Lite &amp; Full</span></td><td data-i18n="t.inspect">Layered schema inspection (tables / columns / full with indexes &amp; FKs)</td></tr>
+                <tr><td class="mono">db_query</td><td><span class="tag tag-emerald" data-i18n="mode.both">Lite &amp; Full</span></td><td data-i18n="t.query">Execute read-only SQL inside transaction cage &amp; EXPLAIN budget</td></tr>
+                <tr><td class="mono">db_analyze_sql</td><td><span class="tag tag-emerald" data-i18n="mode.both">Lite &amp; Full</span></td><td data-i18n="t.analyze">Deterministic SQL tuning &amp; static lint (online EXPLAIN or offline static_only)</td></tr>
+                <tr><td class="mono">db_preview_write</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.preview">Step 1 of controlled write: freeze SQL + EXPLAIN into operationId</td></tr>
+                <tr><td class="mono">db_commit_write</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.commit">Step 2 of controlled write: commit frozen operationId (human gate aware)</td></tr>
+                <tr><td class="mono">db_operation_status</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.status">Query authoritative operation state and receipt</td></tr>
+                <tr><td class="mono">db_operation_page</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.page">Paginate stored query result sets</td></tr>
+                <tr><td class="mono">db_operation_cancel</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.cancel">Cancel in-flight query/write (context cancel or KILL QUERY)</td></tr>
+                <tr><td class="mono">db_render_report</td><td><span class="tag" data-i18n="mode.full">Full Only</span></td><td data-i18n="t.report">Render query operationIds or inline datasets into redacted offline HTML</td></tr>
               </tbody>
             </table>
           </div>
@@ -365,12 +385,12 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>agent-db-tool · Apache License 2.0 · Copyright 2026 lliang</div>
+      <div id="footerCopy">agent-db-tool · Apache License 2.0 · Copyright 2026 lliang</div>
       <div class="footer-links">
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
-        <a href="https://github.com/lliang/agent-db-tool/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
-        <a href="https://github.com/lliang/agent-db-tool/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="foot.license">License</a>
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.security">Security</a>
+        <a href="https://github.com/lliang/agent-db-tool/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.contrib">Contributing</a>
+        <a href="https://github.com/lliang/agent-db-tool/releases" target="_blank" rel="noopener noreferrer" data-i18n="foot.releases">Releases</a>
       </div>
     </div>
   </footer>
