@@ -735,6 +735,129 @@ test('report.js renders contract with strict DOM-only APIs and zero XSS sinks', 
   assert.equal(downloaded, true);
 });
 
+test('report.js timeline dot click opens row inspector and navigates to highlighted detail row', () => {
+  const reportCode = fs.readFileSync(new URL('./report.js', import.meta.url), 'utf8');
+  const mkNode = (tag) => {
+    const children = [];
+    const listeners = new Map();
+    let _text = '';
+    return {
+      tagName: tag,
+      className: '',
+      get textContent() { return _text; },
+      set textContent(v) {
+        _text = String(v ?? '');
+        if (_text === '') children.length = 0;
+      },
+      type: '',
+      title: '',
+      style: {},
+      children,
+      appendChild: (c) => children.push(c),
+      setAttribute: () => {},
+      addEventListener: (ev, fn) => {
+        if (!listeners.has(ev)) listeners.set(ev, []);
+        listeners.get(ev).push(fn);
+      },
+      click: () => {
+        for (const fn of listeners.get('click') || []) fn();
+      },
+    };
+  };
+  const findAll = (node, pred, acc = []) => {
+    if (!node) return acc;
+    if (pred(node)) acc.push(node);
+    for (const c of node.children || []) findAll(c, pred, acc);
+    return acc;
+  };
+  const collectText = (node) => {
+    if (!node) return '';
+    let s = node.textContent || '';
+    for (const c of node.children || []) s += ' ' + collectText(c);
+    return s;
+  };
+  const hasClass = (node, cls) => String(node.className || '').split(/\s+/).includes(cls);
+
+  const windowObj = {};
+  const ctx = {
+    window: windowObj,
+    document: {
+      createElement: (t) => mkNode(t),
+      createElementNS: (_ns, t) => mkNode(t),
+    },
+  };
+  vm.runInNewContext(reportCode, ctx);
+
+  const container = mkNode('div');
+  windowObj.AgentDBReport.render(container, {
+    title: 'Timeline Click Test',
+    timezone: 'UTC',
+    redacted: true,
+    redactedColumns: [],
+    warnings: [],
+    datasets: [
+      {
+        alias: 'member',
+        columns: [
+          { name: 'id', displayName: 'id' },
+          { name: 'created_at', displayName: 'created_at' },
+          { name: 'status', displayName: 'status' },
+        ],
+        rows: [
+          ['101', '2026-12-17 10:00:00', 'active'],
+          ['102', '2026-12-17 10:05:00', 'pending'],
+        ],
+        totalRows: 2,
+        embeddedRows: 2,
+      },
+    ],
+    links: [],
+    diffMatrices: [],
+    timeline: {
+      enabled: true,
+      events: [
+        { dataset: 'member', rowIndex: 1, epochMs: 1797501900000, rawTime: '2026-12-17 10:05:00', label: 'member#1', severity: 'info' },
+      ],
+      unscheduledEvents: [],
+    },
+    stats: { enabled: false, dimensions: [], measures: [] },
+  });
+
+  // 1. Clicking .rpt-tl-dot renders .rpt-inspector with dataset alias, rowIndex, columns and cell values
+  const dots = findAll(container, (n) => hasClass(n, 'rpt-tl-dot'));
+  assert.equal(dots.length, 1);
+  dots[0].click();
+
+  const inspectors = findAll(container, (n) => hasClass(n, 'rpt-inspector'));
+  assert.equal(inspectors.length, 1);
+  const inspText = collectText(inspectors[0]);
+  assert.ok(inspText.includes('member #1'));
+  assert.ok(inspText.includes('created_at'));
+  assert.ok(inspText.includes('102'));
+  assert.ok(inspText.includes('pending'));
+
+  // 2. Clicking 关闭 removes .rpt-inspector
+  const closeBtn = findAll(inspectors[0], (n) => n.tagName === 'button' && n.textContent === '关闭')[0];
+  assert.ok(closeBtn);
+  closeBtn.click();
+  assert.equal(findAll(container, (n) => hasClass(n, 'rpt-inspector')).length, 0);
+
+  // 3. Clicking .rpt-tl-dot again then 在明细中查看 switches to data tab and highlights target row
+  const dotsAgain = findAll(container, (n) => hasClass(n, 'rpt-tl-dot'));
+  assert.equal(dotsAgain.length, 1);
+  dotsAgain[0].click();
+  const insp2 = findAll(container, (n) => hasClass(n, 'rpt-inspector'))[0];
+  assert.ok(insp2);
+  const gotoBtn = findAll(insp2, (n) => n.tagName === 'button' && n.textContent === '在明细中查看')[0];
+  assert.ok(gotoBtn);
+  gotoBtn.click();
+
+  const hlRows = findAll(container, (n) => hasClass(n, 'rpt-row-hl'));
+  assert.equal(hlRows.length, 1);
+  assert.ok(collectText(hlRows[0]).includes('102'));
+  assert.ok(collectText(hlRows[0]).includes('pending'));
+});
+
 test('embed/report.html offline script passes DOM-only XSS checks and renders safely', () => {
   const html = fs.readFileSync(new URL('../../viz/embed/report.html', import.meta.url), 'utf8');
   const m = html.match(/<script>([\s\S]*?)<\/script>/);

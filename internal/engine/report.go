@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -504,17 +505,42 @@ func loadOpDataset(op *store.Operation, src viz.DatasetSource, firstBatch []stor
 	}, prodLocked, effEnv, warns, nil
 }
 
+var l2FKInspectTimeout = 3 * time.Second
+
 func (e *Executor) collectL2ForeignKeys(ctx context.Context, dsInputs []viz.DatasetInput, warnings *[]string) []viz.ForeignKey {
 	if e.Core == nil {
 		return nil
+	}
+	return collectL2ForeignKeysWith(ctx, dsInputs, warnings, e.Core.InspectSchema)
+}
+
+func collectL2ForeignKeysWith(
+	ctx context.Context,
+	dsInputs []viz.DatasetInput,
+	warnings *[]string,
+	inspect func(context.Context, InspectOptions) (map[string]any, error),
+) []viz.ForeignKey {
+	if inspect == nil || len(dsInputs) < 2 {
+		return nil
+	}
+	srvCounts := make(map[string]int, len(dsInputs))
+	for _, di := range dsInputs {
+		if di.ServerID == "" || di.Source.Table == "" {
+			continue
+		}
+		if _, tbl := splitTableRef(di.Source.Table); tbl == "" {
+			continue
+		}
+		srvCounts[di.ServerID]++
 	}
 	type tblReq struct {
 		srvID, db, tbl string
 	}
 	seen := make(map[tblReq]struct{})
+	failedSrv := make(map[string]bool)
 	var out []viz.ForeignKey
 	for _, di := range dsInputs {
-		if di.ServerID == "" || di.Source.Table == "" {
+		if di.ServerID == "" || srvCounts[di.ServerID] < 2 || failedSrv[di.ServerID] || di.Source.Table == "" {
 			continue
 		}
 		db, tbl := splitTableRef(di.Source.Table)
@@ -529,14 +555,19 @@ func (e *Executor) collectL2ForeignKeys(ctx context.Context, dsInputs []viz.Data
 			continue
 		}
 		seen[req] = struct{}{}
-		res, err := e.Core.InspectSchema(ctx, InspectOptions{
+		callCtx, cancel := context.WithTimeout(ctx, l2FKInspectTimeout)
+		res, err := inspect(callCtx, InspectOptions{
 			ServerIDOrAlias: di.ServerID,
 			Database:        db,
 			Table:           tbl,
 			Detail:          InspectDetailFull,
 		})
+		cancel()
 		if err != nil {
 			*warnings = append(*warnings, fmt.Sprintf("L2 外键采集跳过（%s.%s）: %s", db, tbl, apperr.SanitizeMessage(err.Error())))
+			if ae := apperr.AsAppError(err); ae.Code == apperr.CodeConnectionFailed || ae.Code == apperr.CodeQueryCancelled || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+				failedSrv[di.ServerID] = true
+			}
 			continue
 		}
 		matches, _ := res["matches"].([]dbcore.TableDesc)
