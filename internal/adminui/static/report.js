@@ -58,7 +58,7 @@
     if (Array.isArray(contract.diffMatrices) && contract.diffMatrices.length > 0) tabs.push({ id: 'diff', label: '核对 (' + contract.diffMatrices.length + ')' });
     if (contract.stats && contract.stats.enabled) tabs.push({ id: 'stats', label: '统计' });
 
-    const state = { tab: tabs[0].id, filterDs: '', filterCol: '', filterVal: '' };
+    const state = { tab: tabs[0].id, filterDs: '', filterCol: '', filterVal: '', selectedEvent: null, highlightDs: '', highlightRow: -1 };
     const tabBar = el('div', 'rpt-tabs');
     const body = el('div');
 
@@ -98,9 +98,17 @@
           const track = el('div', 'rpt-tl-track');
           list.forEach((ev, idx) => {
             const pct = span > 0 ? ((ev.epochMs - minT) / span) * 90 + 3 : ((idx + 1) / (list.length + 1)) * 88 + 4;
-            const dot = el('div', 'rpt-tl-dot' + (ev.severity === 'error' ? ' err' : (ev.severity === 'warn' ? ' warn' : '')));
+            const isSel = state.selectedEvent &&
+              state.selectedEvent.dataset === ev.dataset &&
+              state.selectedEvent.rowIndex === ev.rowIndex &&
+              state.selectedEvent.rawTime === ev.rawTime;
+            const dot = el('div', 'rpt-tl-dot' + (ev.severity === 'error' ? ' err' : (ev.severity === 'warn' ? ' warn' : '')) + (isSel ? ' selected' : ''));
             dot.style.left = pct.toFixed(2) + '%';
             dot.title = ev.label + ' @ ' + ev.rawTime;
+            dot.addEventListener('click', () => {
+              state.selectedEvent = ev;
+              drawBody();
+            });
             track.appendChild(dot);
           });
           row.appendChild(track);
@@ -112,6 +120,69 @@
         card.appendChild(el('div', 'small muted', '未发生/异常时间: ' + unsched.length + ' 条'));
       }
       body.appendChild(card);
+
+      if (state.selectedEvent) {
+        const sel = state.selectedEvent;
+        const insp = el('div', 'rpt-card rpt-inspector');
+        const inspHdr = el('div', 'rpt-insp-hdr');
+        const titleInfo = el('div');
+        titleInfo.appendChild(el('strong', '', sel.dataset + ' #' + sel.rowIndex));
+        titleInfo.appendChild(el('span', 'small muted', ' · ' + (sel.rawTime || '')));
+        inspHdr.appendChild(titleInfo);
+
+        const actions = el('div', 'rpt-insp-actions');
+        const gotoBtn = el('button', 'btn-xs', '在明细中查看');
+        gotoBtn.type = 'button';
+        gotoBtn.addEventListener('click', () => {
+          state.highlightDs = sel.dataset;
+          state.highlightRow = sel.rowIndex;
+          state.filterDs = '';
+          state.filterCol = '';
+          state.filterVal = '';
+          state.tab = 'data';
+          drawTabs();
+          drawBody();
+        });
+        actions.appendChild(gotoBtn);
+
+        const closeBtn = el('button', 'btn-xs', '关闭');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', () => {
+          state.selectedEvent = null;
+          drawBody();
+        });
+        actions.appendChild(closeBtn);
+
+        inspHdr.appendChild(actions);
+        insp.appendChild(inspHdr);
+
+        const ds = (contract.datasets || []).find((d) => d.alias === sel.dataset);
+        if (ds && Array.isArray(ds.rows) && ds.rows[sel.rowIndex]) {
+          const row = ds.rows[sel.rowIndex];
+          const wrap = el('div', 'rpt-tbl-wrap');
+          const tbl = el('table', 'data-table');
+          const thead = el('thead');
+          const htr = el('tr');
+          htr.appendChild(el('th', '', '字段'));
+          htr.appendChild(el('th', '', '值'));
+          thead.appendChild(htr);
+          tbl.appendChild(thead);
+          const tbody = el('tbody');
+          (ds.columns || []).forEach((c, i) => {
+            const tr = el('tr');
+            tr.appendChild(el('td', 'mono', c.displayName || c.name));
+            const v = row[i];
+            tr.appendChild(el('td', 'mono', v === null || v === undefined ? 'NULL' : String(v)));
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          wrap.appendChild(tbl);
+          insp.appendChild(wrap);
+        } else {
+          insp.appendChild(el('div', 'small muted', '未找到对应明细行（可能已被截断）'));
+        }
+        body.appendChild(insp);
+      }
     }
 
     function drawGraph() {
@@ -228,9 +299,12 @@
         tbl.appendChild(thead);
         const tbody = el('tbody');
         const fColIdx = state.filterDs === ds.alias ? (ds.columns || []).findIndex((c) => (c.displayName || c.name) === state.filterCol) : -1;
-        (ds.rows || []).forEach((row) => {
+        (ds.rows || []).forEach((row, rIdx) => {
           if (fColIdx >= 0 && String(row[fColIdx]) !== state.filterVal) return;
           const tr = el('tr');
+          if (state.highlightDs === ds.alias && state.highlightRow === rIdx) {
+            tr.className = 'rpt-row-hl';
+          }
           row.forEach((v) => tr.appendChild(el('td', 'mono', v === null || v === undefined ? 'NULL' : String(v))));
           tbody.appendChild(tr);
         });

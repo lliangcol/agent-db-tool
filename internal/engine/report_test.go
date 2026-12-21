@@ -9,6 +9,7 @@ import (
 
 	"github.com/lliangcol/agent-db-tool/internal/apperr"
 	"github.com/lliangcol/agent-db-tool/internal/catalog"
+	"github.com/lliangcol/agent-db-tool/internal/dbcore"
 	"github.com/lliangcol/agent-db-tool/internal/secret"
 	"github.com/lliangcol/agent-db-tool/internal/store"
 	"github.com/lliangcol/agent-db-tool/internal/viz"
@@ -333,4 +334,99 @@ func TestBuildReportAutoInfersAliasesLinksTimelineAndLoadRelation(t *testing.T) 
 	if _, err := ex.LoadRelation("missing_rel"); apperr.AsAppError(err).Code != apperr.CodeInvalidArgument {
 		t.Fatalf("expected INVALID_ARGUMENT for missing relation, got %v", err)
 	}
+}
+
+func TestCollectL2ForeignKeysSkipsSingleAndCrossServerAndShortCircuitsOnConnFail(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("single dataset skipped", func(t *testing.T) {
+		calls := 0
+		var warns []string
+		fks := collectL2ForeignKeysWith(ctx, []viz.DatasetInput{
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.orders"}},
+		}, &warns, func(context.Context, InspectOptions) (map[string]any, error) {
+			calls++
+			return nil, nil
+		})
+		if calls != 0 || len(warns) != 0 || len(fks) != 0 {
+			t.Fatalf("expected no calls/warns/fks, got calls=%d warns=%v fks=%v", calls, warns, fks)
+		}
+	})
+
+	t.Run("cross server skipped", func(t *testing.T) {
+		calls := 0
+		var warns []string
+		fks := collectL2ForeignKeysWith(ctx, []viz.DatasetInput{
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.orders"}},
+			{ServerID: "srv_b", DBName: "shop", Source: viz.DatasetSource{Table: "shop.payments"}},
+		}, &warns, func(context.Context, InspectOptions) (map[string]any, error) {
+			calls++
+			return nil, nil
+		})
+		if calls != 0 || len(warns) != 0 || len(fks) != 0 {
+			t.Fatalf("expected no calls/warns/fks, got calls=%d warns=%v fks=%v", calls, warns, fks)
+		}
+	})
+
+	t.Run("same server short-circuits on connection failed with deadline", func(t *testing.T) {
+		calls := 0
+		sawDeadline := false
+		var warns []string
+		fks := collectL2ForeignKeysWith(ctx, []viz.DatasetInput{
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.orders"}},
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.payments"}},
+		}, &warns, func(callCtx context.Context, _ InspectOptions) (map[string]any, error) {
+			calls++
+			if _, ok := callCtx.Deadline(); ok {
+				sawDeadline = true
+			}
+			return nil, apperr.New(apperr.CodeConnectionFailed, "dial timeout", 4)
+		})
+		if calls != 1 {
+			t.Fatalf("expected 1 call due to short-circuit, got %d", calls)
+		}
+		if !sawDeadline {
+			t.Fatalf("expected call context to carry a deadline")
+		}
+		if len(warns) != 1 || len(fks) != 0 {
+			t.Fatalf("expected 1 warning and 0 fks, got warns=%v fks=%v", warns, fks)
+		}
+	})
+
+	t.Run("same server collects foreign keys for unique tables", func(t *testing.T) {
+		calls := 0
+		var warns []string
+		fks := collectL2ForeignKeysWith(ctx, []viz.DatasetInput{
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.orders"}},
+			{ServerID: "srv_a", DBName: "shop", Source: viz.DatasetSource{Table: "shop.payments"}},
+		}, &warns, func(_ context.Context, opts InspectOptions) (map[string]any, error) {
+			calls++
+			if opts.Table == "payments" {
+				return map[string]any{
+					"matches": []dbcore.TableDesc{
+						{
+							Database: "shop",
+							Table:    "payments",
+							ForeignKeys: []dbcore.ForeignKeyDesc{
+								{
+									ConstraintName:    "fk_pay_order",
+									Columns:           []string{"order_id"},
+									ReferencedSchema:  "shop",
+									ReferencedTable:   "orders",
+									ReferencedColumns: []string{"id"},
+								},
+							},
+						},
+					},
+				}, nil
+			}
+			return map[string]any{"matches": []dbcore.TableDesc{{Database: "shop", Table: opts.Table}}}, nil
+		})
+		if calls != 2 || len(warns) != 0 || len(fks) != 1 {
+			t.Fatalf("expected 2 calls, 0 warns, 1 fk, got calls=%d warns=%v fks=%+v", calls, warns, fks)
+		}
+		if fks[0].ServerID != "srv_a" || fks[0].ConstraintName != "fk_pay_order" || fks[0].ReferencedTable != "orders" {
+			t.Fatalf("unexpected fk: %+v", fks[0])
+		}
+	})
 }
